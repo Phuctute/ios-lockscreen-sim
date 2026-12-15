@@ -1,5 +1,5 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v5";
+  var STORAGE_KEY = "ios_lockscreen_sim_v6";
 
   var FONT_MAP = {
     tall: '"Antonio", -apple-system, sans-serif',
@@ -40,8 +40,8 @@
     wallpaperDim: 0,
     wallpaperBlur: 0,
     clockFont: "tall",
-    clockStretch: 1.22,
-    clockWeight: 400,
+    clockStretch: 1.28,
+    clockWeight: 300,
     clockColor: "#ffffff",
     clockGlass: true,
     showStatusBar: true,
@@ -217,17 +217,17 @@
 
   function renderClockStyle() {
     var root = document.documentElement;
-    var stretch = Number(state.clockStretch) || 1.22;
+    var stretch = Number(state.clockStretch) || 1.28;
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
     root.style.setProperty("--clock-font", FONT_MAP[state.clockFont] || FONT_MAP.tall);
-    root.style.setProperty("--clock-weight", String(state.clockWeight || 400));
+    root.style.setProperty("--clock-weight", String(state.clockWeight || 300));
     root.style.setProperty("--clock-color", color);
     root.style.setProperty("--clock-stretch", stretch.toFixed(2));
     timeEl.classList.toggle("clock-glass", Boolean(state.clockGlass));
     timeEl.classList.toggle("clock-wide", state.clockFont !== "tall");
     timeEl.classList.toggle("clock-tinted", color.toLowerCase() !== "#ffffff");
-    $("lblWeightVal").textContent = String(state.clockWeight || 400);
+    $("lblWeightVal").textContent = String(state.clockWeight || 300);
     $("lblStretchVal").textContent = stretch.toFixed(2) + "x";
 
     document.querySelectorAll("[data-stretch]").forEach(function (btn) {
@@ -381,8 +381,8 @@
     }
     $("chk24h").checked = Boolean(state.use24h);
     $("selLanguage").value = state.language;
-    $("rngClockStretch").value = String(state.clockStretch || 1.22);
-    $("rngFontWeight").value = String(state.clockWeight || 400);
+    $("rngClockStretch").value = String(state.clockStretch || 1.28);
+    $("rngFontWeight").value = String(state.clockWeight || 300);
     $("chkClockGlass").checked = Boolean(state.clockGlass);
     $("inpClockColor").value = state.clockColor || "#ffffff";
     $("rngWallpaperDim").value = String(state.wallpaperDim);

@@ -1,8 +1,8 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v4";
+  var STORAGE_KEY = "ios_lockscreen_sim_v5";
 
   var FONT_MAP = {
-    tall: '"Barlow Condensed", -apple-system, sans-serif',
+    tall: '"Antonio", -apple-system, sans-serif',
     sf: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
     serif: '"Playfair Display", Georgia, serif',
     rounded: '"Rubik", -apple-system, sans-serif',
@@ -40,7 +40,7 @@
     wallpaperDim: 0,
     wallpaperBlur: 0,
     clockFont: "tall",
-    clockStretch: 1.65,
+    clockStretch: 1.22,
     clockWeight: 400,
     clockColor: "#ffffff",
     clockGlass: true,
@@ -122,17 +122,17 @@
     document.documentElement.style.setProperty("--ls-scale", scale.toFixed(4));
   }
 
-  function getCurrentTimeStr() {
+  function getCurrentDateParts() {
     var d;
     if (state.liveTime) {
       d = new Date();
     } else {
-      var dateParts = (state.customDate || "2026-12-15").split("-");
-      var timeParts = (state.customTime || "23:29").split(":");
+      var dateParts = (state.customDate || "2026-12-16").split("-");
+      var timeParts = (state.customTime || "07:20").split(":");
       d = new Date(
         Number(dateParts[0]) || 2026,
         (Number(dateParts[1]) || 12) - 1,
-        Number(dateParts[2]) || 15,
+        Number(dateParts[2]) || 16,
         Number(timeParts[0]) || 0,
         Number(timeParts[1]) || 0,
         0
@@ -141,37 +141,12 @@
 
     var hours = d.getHours();
     var mins = String(d.getMinutes()).padStart(2, "0");
-    return {
-      dateObj: d,
-      timeStr: state.use24h
-        ? String(hours).padStart(2, "0") + ":" + mins
-        : (hours % 12 || 12) + ":" + mins
-    };
-  }
-
-  function renderClock(timeStr) {
-    var str = timeStr || getCurrentTimeStr().timeStr;
-    var svgWrap = $("clockSvgWrap");
-    var textWrap = $("clockTextWrap");
-    if (state.clockFont === "tall" && window.renderIOS26ClockSVG) {
-      svgWrap.classList.remove("hidden");
-      textWrap.classList.add("hidden");
-      window.renderIOS26ClockSVG(svgWrap, str, {
-        stretch: Number(state.clockStretch) || 1.65,
-        weight: Number(state.clockWeight) || 400,
-        color: state.clockColor || "#ffffff",
-        glass: Boolean(state.clockGlass)
-      });
-    } else {
-      svgWrap.classList.add("hidden");
-      textWrap.classList.remove("hidden");
-      $("timeGlow").textContent = str;
-      $("timeTop").textContent = str;
-    }
+    var hStr = state.use24h ? String(hours).padStart(2, "0") : String(hours % 12 || 12);
+    return { dateObj: d, hStr: hStr, mStr: mins };
   }
 
   function formatDateAndTime() {
-    var info = getCurrentTimeStr();
+    var info = getCurrentDateParts();
     var d = info.dateObj;
 
     var dateStr;
@@ -188,9 +163,19 @@
       miniDateStr = enDays[d.getDay()].slice(0, 3) + ", " + enShort[d.getMonth()] + " " + d.getDate();
     }
 
-    renderClock(info.timeStr);
+    $("glowH").textContent = info.hStr;
+    $("glowM").textContent = info.mStr;
+    $("topH").textContent = info.hStr;
+    $("topM").textContent = info.mStr;
     $("dateDisplay").textContent = dateStr;
     $("ipadMiniDate").textContent = miniDateStr;
+
+    if (state.liveTime) {
+      var liveTimeVal = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      var liveDateVal = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      if (document.activeElement !== $("inpCustomTime")) $("inpCustomTime").value = liveTimeVal;
+      if (document.activeElement !== $("inpCustomDate")) $("inpCustomDate").value = liveDateVal;
+    }
   }
 
   function renderSignalBars() {
@@ -232,7 +217,7 @@
 
   function renderClockStyle() {
     var root = document.documentElement;
-    var stretch = Number(state.clockStretch) || 1.65;
+    var stretch = Number(state.clockStretch) || 1.22;
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
     root.style.setProperty("--clock-font", FONT_MAP[state.clockFont] || FONT_MAP.tall);
@@ -249,8 +234,6 @@
       var val = parseFloat(btn.getAttribute("data-stretch"));
       btn.classList.toggle("active", Math.abs(val - stretch) < 0.04);
     });
-
-    renderClock();
   }
 
   function renderLockIcon() {
@@ -391,14 +374,14 @@
 
   function syncInputsFromState() {
     $("chkShowBezel").checked = Boolean(state.showBezel);
-    $("chkLiveTime").checked = Boolean(state.liveTime);
-    $("inpCustomTime").value = state.customTime;
-    $("inpCustomDate").value = state.customDate;
-    $("inpCustomTime").disabled = Boolean(state.liveTime);
-    $("inpCustomDate").disabled = Boolean(state.liveTime);
+    $("btnUseLiveTime").classList.toggle("active", Boolean(state.liveTime));
+    if (!state.liveTime) {
+      $("inpCustomTime").value = state.customTime;
+      $("inpCustomDate").value = state.customDate;
+    }
     $("chk24h").checked = Boolean(state.use24h);
     $("selLanguage").value = state.language;
-    $("rngClockStretch").value = String(state.clockStretch || 1.65);
+    $("rngClockStretch").value = String(state.clockStretch || 1.22);
     $("rngFontWeight").value = String(state.clockWeight || 400);
     $("chkClockGlass").checked = Boolean(state.clockGlass);
     $("inpClockColor").value = state.clockColor || "#ffffff";
@@ -678,21 +661,43 @@
       renderAll();
     });
 
-    $("chkLiveTime").addEventListener("change", function () {
-      state.liveTime = this.checked;
+    $("btnUseLiveTime").addEventListener("click", function () {
+      state.liveTime = true;
       saveState();
       renderAll();
     });
 
+    $("dateDisplay").addEventListener("click", function () {
+      if (state.fullscreen) return;
+      state.panelHidden = false;
+      saveState();
+      renderAll();
+      document.querySelectorAll(".tab-btn").forEach(function (t) {
+        t.classList.toggle("active", t.getAttribute("data-tab") === "clock");
+      });
+      document.querySelectorAll(".tab-pane").forEach(function (p) {
+        p.classList.toggle("active", p.getAttribute("data-pane") === "clock");
+      });
+      $("inpCustomDate").focus();
+    });
+
     $("inpCustomTime").addEventListener("input", function () {
+      if (!this.value) return;
       state.customTime = this.value;
+      if (state.liveTime) {
+        state.customDate = $("inpCustomDate").value || state.customDate;
+      }
       state.liveTime = false;
       saveState();
       renderAll();
     });
 
     $("inpCustomDate").addEventListener("input", function () {
+      if (!this.value) return;
       state.customDate = this.value;
+      if (state.liveTime) {
+        state.customTime = $("inpCustomTime").value || state.customTime;
+      }
       state.liveTime = false;
       saveState();
       renderAll();
@@ -791,7 +796,7 @@
         state.customWallpaperUrl = "";
       }
       var tints = ["#ffffff", "#e0f2fe", "#fde68a", "#fbcfe8", "#c4b5fd"];
-      var stretches = [1.3, 1.45, 1.65, 1.85];
+      var stretches = [1.12, 1.22, 1.32, 1.45];
       state.clockColor = tints[Math.floor(Math.random() * tints.length)];
       state.clockStretch = stretches[Math.floor(Math.random() * stretches.length)];
       saveState();
@@ -835,7 +840,7 @@
     // Clock style & stretch
     document.querySelectorAll("[data-stretch]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.65;
+        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.22;
         $("rngClockStretch").value = String(state.clockStretch);
         saveState();
         renderClockStyle();

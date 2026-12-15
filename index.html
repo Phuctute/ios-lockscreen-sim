@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Rubik:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Antonio:wght@200;300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Rubik:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body class="device-iphone">
   <div id="appShell" class="app-shell">
@@ -112,12 +112,13 @@
                     <path d="M18 10h-1V7a5 5 0 0 0-10 0v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v3H9V7z" />
                   </svg>
                 </button>
-                <div id="dateDisplay" class="ls-date">Thứ Tư, 16 tháng 12</div>
+                <div id="dateDisplay" class="ls-date" title="Bấm để chỉnh ngày tháng">Thứ Tư, 16 tháng 12</div>
                 <div id="timeDisplay" class="ls-time clock-glass">
-                  <div id="clockSvgWrap" class="clock-svg-wrap" aria-label="Đồng hồ iOS 26"></div>
-                  <div id="clockTextWrap" class="clock-text-wrap hidden">
-                    <span id="timeGlow" class="clock-layer clock-glow" aria-hidden="true">07:20</span>
-                    <span id="timeTop" class="clock-layer clock-top">07:20</span>
+                  <div class="clock-layer clock-glow" aria-hidden="true">
+                    <span id="glowH" class="clock-part">07</span><span class="clock-colon"><i></i><i></i></span><span id="glowM" class="clock-part">20</span>
+                  </div>
+                  <div class="clock-layer clock-top">
+                    <span id="topH" class="clock-part">07</span><span class="clock-colon"><i></i><i></i></span><span id="topM" class="clock-part">20</span>
                   </div>
                 </div>
               </div>
@@ -243,32 +244,18 @@
         <!-- TAB 1: Clock & Device -->
         <section class="tab-pane active" data-pane="clock">
           <div class="ctrl-group">
-            <h3>Thiết bị &amp; Khung viền</h3>
-            <div class="grid-3">
-              <button type="button" class="chip-btn active" data-device="iphone">iPhone</button>
-              <button type="button" class="chip-btn" data-device="ipad-portrait">iPad Dọc</button>
-              <button type="button" class="chip-btn" data-device="ipad-landscape">iPad Ngang</button>
+            <div class="group-head-row">
+              <h3>Chỉnh Ngày &amp; Giờ</h3>
+              <button type="button" id="btnUseLiveTime" class="mini-chip active">Về giờ thật</button>
             </div>
-            <label class="switch-row">
-              <span>Hiện khung viền thiết bị</span>
-              <input type="checkbox" id="chkShowBezel" checked />
-            </label>
-          </div>
-
-          <div class="ctrl-group">
-            <h3>Ngày &amp; Giờ</h3>
-            <label class="switch-row">
-              <span>Dùng thời gian thực (Live)</span>
-              <input type="checkbox" id="chkLiveTime" checked />
-            </label>
             <div class="grid-2">
               <label class="field">
-                <span>Giờ tùy chỉnh</span>
-                <input type="time" id="inpCustomTime" value="23:29" />
+                <span>Giờ hiển thị</span>
+                <input type="time" id="inpCustomTime" value="07:20" />
               </label>
               <label class="field">
-                <span>Ngày tùy chỉnh</span>
-                <input type="date" id="inpCustomDate" value="2026-12-15" />
+                <span>Ngày tháng</span>
+                <input type="date" id="inpCustomDate" value="2026-12-16" />
               </label>
             </div>
             <div class="grid-2">
@@ -290,12 +277,12 @@
             <h3>Đồng hồ kéo dài (iOS 26)</h3>
             <div class="grid-3">
               <button type="button" class="chip-btn" data-stretch="1">Thường</button>
-              <button type="button" class="chip-btn active" data-stretch="1.65">iOS 26</button>
-              <button type="button" class="chip-btn" data-stretch="2">Siêu dài</button>
+              <button type="button" class="chip-btn active" data-stretch="1.22">iOS 26</button>
+              <button type="button" class="chip-btn" data-stretch="1.45">Siêu dài</button>
             </div>
             <div class="range-row">
-              <span>Độ kéo dài: <strong id="lblStretchVal">1.65x</strong></span>
-              <input type="range" id="rngClockStretch" min="1" max="2.2" step="0.05" value="1.65" />
+              <span>Độ kéo dài: <strong id="lblStretchVal">1.22x</strong></span>
+              <input type="range" id="rngClockStretch" min="1" max="1.6" step="0.02" value="1.22" />
             </div>
             <div id="fontGrid" class="font-grid">
               <button type="button" class="font-chip active" data-font="tall">iOS 26</button>
@@ -306,7 +293,7 @@
             </div>
             <div class="range-row">
               <span>Độ dày chữ: <strong id="lblWeightVal">400</strong></span>
-              <input type="range" id="rngFontWeight" min="300" max="700" step="100" value="400" />
+              <input type="range" id="rngFontWeight" min="200" max="700" step="100" value="400" />
             </div>
             <label class="switch-row">
               <span>Hiệu ứng kính mờ (Liquid Glass)</span>
@@ -321,6 +308,19 @@
               <button type="button" class="swatch" data-color="#bbf7d0" style="background:#bbf7d0"></button>
               <input type="color" id="inpClockColor" value="#ffffff" title="Chọn màu bất kỳ" />
             </div>
+          </div>
+
+          <div class="ctrl-group">
+            <h3>Thiết bị &amp; Khung viền</h3>
+            <div class="grid-3">
+              <button type="button" class="chip-btn active" data-device="iphone">iPhone</button>
+              <button type="button" class="chip-btn" data-device="ipad-portrait">iPad Dọc</button>
+              <button type="button" class="chip-btn" data-device="ipad-landscape">iPad Ngang</button>
+            </div>
+            <label class="switch-row">
+              <span>Hiện khung viền thiết bị</span>
+              <input type="checkbox" id="chkShowBezel" checked />
+            </label>
           </div>
         </section>
 
@@ -466,8 +466,7 @@
     </aside>
   </div>
 
-  <script src="wallpapers.js"></script>
-  <script src="clock-svg.js"></script>
-  <script src="app.js"></script>
+  <script src="wallpapers.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v3";
+  var STORAGE_KEY = "ios_lockscreen_sim_v4";
 
   var FONT_MAP = {
     tall: '"Barlow Condensed", -apple-system, sans-serif',
@@ -122,7 +122,7 @@
     document.documentElement.style.setProperty("--ls-scale", scale.toFixed(4));
   }
 
-  function formatDateAndTime() {
+  function getCurrentTimeStr() {
     var d;
     if (state.liveTime) {
       d = new Date();
@@ -141,9 +141,38 @@
 
     var hours = d.getHours();
     var mins = String(d.getMinutes()).padStart(2, "0");
-    var timeStr = state.use24h
-      ? String(hours).padStart(2, "0") + ":" + mins
-      : (hours % 12 || 12) + ":" + mins;
+    return {
+      dateObj: d,
+      timeStr: state.use24h
+        ? String(hours).padStart(2, "0") + ":" + mins
+        : (hours % 12 || 12) + ":" + mins
+    };
+  }
+
+  function renderClock(timeStr) {
+    var str = timeStr || getCurrentTimeStr().timeStr;
+    var svgWrap = $("clockSvgWrap");
+    var textWrap = $("clockTextWrap");
+    if (state.clockFont === "tall" && window.renderIOS26ClockSVG) {
+      svgWrap.classList.remove("hidden");
+      textWrap.classList.add("hidden");
+      window.renderIOS26ClockSVG(svgWrap, str, {
+        stretch: Number(state.clockStretch) || 1.65,
+        weight: Number(state.clockWeight) || 400,
+        color: state.clockColor || "#ffffff",
+        glass: Boolean(state.clockGlass)
+      });
+    } else {
+      svgWrap.classList.add("hidden");
+      textWrap.classList.remove("hidden");
+      $("timeGlow").textContent = str;
+      $("timeTop").textContent = str;
+    }
+  }
+
+  function formatDateAndTime() {
+    var info = getCurrentTimeStr();
+    var d = info.dateObj;
 
     var dateStr;
     var miniDateStr;
@@ -159,8 +188,7 @@
       miniDateStr = enDays[d.getDay()].slice(0, 3) + ", " + enShort[d.getMonth()] + " " + d.getDate();
     }
 
-    $("timeGlow").textContent = timeStr;
-    $("timeTop").textContent = timeStr;
+    renderClock(info.timeStr);
     $("dateDisplay").textContent = dateStr;
     $("ipadMiniDate").textContent = miniDateStr;
   }
@@ -221,6 +249,8 @@
       var val = parseFloat(btn.getAttribute("data-stretch"));
       btn.classList.toggle("active", Math.abs(val - stretch) < 0.04);
     });
+
+    renderClock();
   }
 
   function renderLockIcon() {

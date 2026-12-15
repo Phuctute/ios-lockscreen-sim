@@ -114,8 +114,11 @@
                 </button>
                 <div id="dateDisplay" class="ls-date">Thứ Tư, 16 tháng 12</div>
                 <div id="timeDisplay" class="ls-time clock-glass">
-                  <span id="timeGlow" class="clock-layer clock-glow" aria-hidden="true">07:20</span>
-                  <span id="timeTop" class="clock-layer clock-top">07:20</span>
+                  <div id="clockSvgWrap" class="clock-svg-wrap" aria-label="Đồng hồ iOS 26"></div>
+                  <div id="clockTextWrap" class="clock-text-wrap hidden">
+                    <span id="timeGlow" class="clock-layer clock-glow" aria-hidden="true">07:20</span>
+                    <span id="timeTop" class="clock-layer clock-top">07:20</span>
+                  </div>
                 </div>
               </div>
 
@@ -464,6 +467,7 @@
   </div>
 
   <script src="wallpapers.js"></script>
+  <script src="clock-svg.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

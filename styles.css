@@ -448,6 +448,7 @@ body.device-ipad-landscape .ls-main {
 }
 
 .ls-header {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -484,23 +485,41 @@ body:not(.device-iphone) .ls-date {
 
 .ls-time {
   position: relative;
-  display: inline-grid;
-  place-items: center;
+  width: 86%;
+  max-width: 345px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--clock-font);
   font-weight: var(--clock-weight);
   color: var(--clock-color);
-  font-size: 148px;
-  line-height: 0.86;
+  font-size: 102px;
+  line-height: 0.92;
   letter-spacing: -0.02em;
-  margin-top: 4px;
-  margin-bottom: calc((var(--clock-stretch) - 1) * 0.82em);
+  margin-top: 6px;
   font-variant-numeric: tabular-nums;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: none;
-  transform-origin: top center;
-  transform: scaleY(var(--clock-stretch));
   transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.clock-svg-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.clock-svg-wrap svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.22));
+}
+
+.clock-text-wrap {
+  display: inline-grid;
+  place-items: center;
 }
 
 .clock-layer {
@@ -551,23 +570,17 @@ body:not(.device-iphone) .ls-date {
   text-shadow: 0 6px 26px rgba(0, 0, 0, 0.28);
 }
 
-.ls-time.clock-wide {
-  font-size: 102px;
-}
-
 body.fullscreen-mode .ls-time {
   cursor: pointer;
 }
 
 body.fullscreen-mode .ls-time.holding {
-  transform: scaleY(var(--clock-stretch)) scale(0.94);
+  transform: scale(0.94);
   opacity: 0.72;
 }
 
-body.device-ipad-portrait .ls-time { font-size: 195px; }
-body.device-ipad-landscape .ls-time { font-size: 175px; }
-body.device-ipad-portrait .ls-time.clock-wide { font-size: 132px; }
-body.device-ipad-landscape .ls-time.clock-wide { font-size: 118px; }
+body.device-ipad-portrait .ls-time { max-width: 460px; font-size: 132px; }
+body.device-ipad-landscape .ls-time { max-width: 440px; font-size: 118px; }
 
 /* Widgets Row */
 .widgets-row {
@@ -1020,10 +1033,8 @@ body.fullscreen-mode .ls-bottom {
 }
 
 body.fullscreen-mode .ls-time {
-  font-size: clamp(128px, min(39vw, 24dvh), 215px);
-}
-
-body.fullscreen-mode .ls-time.clock-wide {
+  width: min(86vw, 440px);
+  max-width: 440px;
   font-size: clamp(84px, min(26vw, 17dvh), 150px);
 }
 

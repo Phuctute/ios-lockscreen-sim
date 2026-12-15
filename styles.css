@@ -125,6 +125,7 @@ html, body {
 
 .device-frame {
   position: relative;
+  flex-shrink: 0;
   transform: scale(var(--ls-scale));
   transform-origin: center center;
   transition: width 0.28s ease, height 0.28s ease, border-radius 0.28s ease, padding 0.28s ease;

@@ -105,18 +105,26 @@
 
             <!-- Lock Screen Content -->
             <div class="ls-main">
-              <!-- Header: Lock Icon + Date + Stretched Clock -->
+              <!-- Header: Lock Icon + Date + Stretched Liquid Glass Clock -->
               <div class="ls-header">
-                <button type="button" id="lockIconBtn" class="lock-icon-btn" title="Bấm để khóa / mở khóa">
+                <button type="button" id="lockIconBtn" class="lock-icon-btn hidden" title="Bấm để khóa / mở khóa">
                   <svg id="lockIconSvg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                     <path d="M18 10h-1V7a5 5 0 0 0-10 0v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v3H9V7z" />
                   </svg>
                 </button>
-                <div id="dateDisplay" class="ls-date">Thứ Ba, 15 tháng 12</div>
-                <div id="timeDisplay" class="ls-time">23:29</div>
+                <div id="dateDisplay" class="ls-date">Thứ Tư, 16 tháng 12</div>
+                <div id="timeDisplay" class="ls-time clock-glass">
+                  <span id="timeGlow" class="clock-layer clock-glow" aria-hidden="true">07:20</span>
+                  <span id="timeTop" class="clock-layer clock-top">07:20</span>
+                </div>
               </div>
 
-              <!-- Optional Widgets Row (Weather + Battery only) -->
+              <!-- Optional Notifications Stack -->
+              <div class="ls-stack">
+                <div id="notificationsList" class="notifications-list" aria-live="polite"></div>
+              </div>
+
+              <!-- Optional Widgets Row (positioned cleanly near bottom) -->
               <div id="widgetsRow" class="widgets-row hidden">
                 <div class="widget-pill widget-weather" title="Thời tiết">
                   <div class="widget-icon-sun">
@@ -139,20 +147,14 @@
                   <span id="widgetBatteryVal" class="ring-label">86%</span>
                 </div>
               </div>
-
-              <!-- Optional Notifications Stack -->
-              <div class="ls-stack">
-                <div id="notificationsList" class="notifications-list" aria-live="polite"></div>
-              </div>
             </div>
 
             <!-- Bottom Actions & Home Bar -->
             <div class="ls-bottom">
               <div id="bottomQuickActions" class="bottom-quick-actions">
                 <button type="button" id="btnFlashlight" class="quick-circle-btn" title="Đèn pin" aria-label="Đèn pin">
-                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 2h6v4l2 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3V2z" />
-                    <path d="M12 12v3" />
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+                    <path d="M7.5 2.5h9a.75.75 0 0 1 .75.75v1.6c0 .5-.18.98-.5 1.36L14.5 8.8v10.95a2.25 2.25 0 0 1-2.25 2.25h-.5A2.25 2.25 0 0 1 9.5 19.75V8.8L7.25 6.21a2.1 2.1 0 0 1-.5-1.36v-1.6a.75.75 0 0 1 .75-.75Zm4.5 8.8a1.1 1.1 0 0 0-1.1 1.1v1.7a1.1 1.1 0 1 0 2.2 0v-1.7a1.1 1.1 0 0 0-1.1-1.1Z" />
                   </svg>
                 </button>
                 <button type="button" id="btnCamera" class="quick-circle-btn" title="Camera" aria-label="Camera">
@@ -282,26 +284,26 @@
           </div>
 
           <div class="ctrl-group">
-            <h3>Đồng hồ kéo dài (iOS mới)</h3>
+            <h3>Đồng hồ kéo dài (iOS 26)</h3>
             <div class="grid-3">
               <button type="button" class="chip-btn" data-stretch="1">Thường</button>
-              <button type="button" class="chip-btn active" data-stretch="1.45">iOS mới</button>
-              <button type="button" class="chip-btn" data-stretch="1.85">Siêu dài</button>
+              <button type="button" class="chip-btn active" data-stretch="1.65">iOS 26</button>
+              <button type="button" class="chip-btn" data-stretch="2">Siêu dài</button>
             </div>
             <div class="range-row">
-              <span>Độ kéo dài: <strong id="lblStretchVal">1.45x</strong></span>
-              <input type="range" id="rngClockStretch" min="1" max="2.1" step="0.05" value="1.45" />
+              <span>Độ kéo dài: <strong id="lblStretchVal">1.65x</strong></span>
+              <input type="range" id="rngClockStretch" min="1" max="2.2" step="0.05" value="1.65" />
             </div>
             <div id="fontGrid" class="font-grid">
-              <button type="button" class="font-chip active" data-font="tall">iOS mới</button>
+              <button type="button" class="font-chip active" data-font="tall">iOS 26</button>
               <button type="button" class="font-chip" data-font="sf">Mặc định</button>
               <button type="button" class="font-chip" data-font="serif">Cổ điển</button>
               <button type="button" class="font-chip" data-font="rounded">Bo tròn</button>
               <button type="button" class="font-chip" data-font="modern">Hiện đại</button>
             </div>
             <div class="range-row">
-              <span>Độ dày chữ: <strong id="lblWeightVal">600</strong></span>
-              <input type="range" id="rngFontWeight" min="300" max="800" step="100" value="600" />
+              <span>Độ dày chữ: <strong id="lblWeightVal">400</strong></span>
+              <input type="range" id="rngFontWeight" min="300" max="700" step="100" value="400" />
             </div>
             <label class="switch-row">
               <span>Hiệu ứng kính mờ (Liquid Glass)</span>
@@ -345,8 +347,8 @@
           <div class="ctrl-group">
             <h3>Hiệu ứng nền</h3>
             <div class="range-row">
-              <span>Độ tối nền: <strong id="lblDimVal">10%</strong></span>
-              <input type="range" id="rngWallpaperDim" min="0" max="70" value="10" />
+              <span>Độ tối nền: <strong id="lblDimVal">0%</strong></span>
+              <input type="range" id="rngWallpaperDim" min="0" max="70" value="0" />
             </div>
             <div class="range-row">
               <span>Độ mờ (Blur): <strong id="lblBlurVal">0px</strong></span>
@@ -365,7 +367,7 @@
             </label>
             <label class="switch-row">
               <span>Biểu tượng ổ khóa</span>
-              <input type="checkbox" id="chkShowLockIcon" checked />
+              <input type="checkbox" id="chkShowLockIcon" />
             </label>
             <label class="switch-row">
               <span>Nút Đèn pin &amp; Camera</span>

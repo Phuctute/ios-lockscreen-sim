@@ -5,6 +5,54 @@
 
   window.IOS_WALLPAPERS = [
     {
+      id: "ios26-titan-glass",
+      name: "iOS 26 Titan Glass",
+      background: [
+        svgBg(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="tBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2c221b"/>
+                <stop offset="45%" stop-color="#19161b"/>
+                <stop offset="100%" stop-color="#3a2f26"/>
+              </linearGradient>
+              <linearGradient id="tWave1" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0%" stop-color="#f6e7d4"/>
+                <stop offset="35%" stop-color="#c9a882"/>
+                <stop offset="72%" stop-color="#615249"/>
+                <stop offset="100%" stop-color="#171419"/>
+              </linearGradient>
+              <linearGradient id="tWave2" x1="0.8" y1="0.1" x2="0.2" y2="0.9">
+                <stop offset="0%" stop-color="#e5d9ce"/>
+                <stop offset="40%" stop-color="#8b7d77"/>
+                <stop offset="78%" stop-color="#312c36"/>
+                <stop offset="100%" stop-color="#121015"/>
+              </linearGradient>
+              <linearGradient id="tWave3" x1="0" y1="0.2" x2="1" y2="0.8">
+                <stop offset="0%" stop-color="#fbf2e6"/>
+                <stop offset="45%" stop-color="#b49a7f"/>
+                <stop offset="100%" stop-color="#242026"/>
+              </linearGradient>
+              <radialGradient id="tSpec" cx="62%" cy="28%" r="48%">
+                <stop offset="0%" stop-color="#fff4e6" stop-opacity="0.72"/>
+                <stop offset="55%" stop-color="#d6b792" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="1200" fill="url(#tBg)"/>
+            <path d="M-80 -40 C120 120 120 340 280 420 C460 510 720 380 880 280 L880 1280 L-80 1280 Z" fill="url(#tWave2)"/>
+            <path d="M-60 280 C160 150 380 390 620 260 C740 195 820 140 880 110 L880 780 C660 880 420 620 160 760 C40 825 -20 900 -60 960 Z" fill="url(#tWave1)" opacity="0.92"/>
+            <path d="M-80 680 C140 520 380 610 640 430 C760 345 840 310 880 290 L880 1280 L-80 1280 Z" fill="url(#tWave3)" opacity="0.88"/>
+            <path d="M-60 920 C180 780 460 880 720 690 C800 630 850 590 880 570 L880 1280 L-60 1280 Z" fill="url(#tWave2)" opacity="0.94"/>
+            <ellipse cx="480" cy="340" rx="420" ry="380" fill="url(#tSpec)"/>
+            <path d="M-40 278 C170 150 390 385 630 255 C745 192 820 138 880 108" fill="none" stroke="rgba(255,248,238,0.68)" stroke-width="3"/>
+            <path d="M-60 676 C150 518 385 606 645 426 C762 344 840 308 880 288" fill="none" stroke="rgba(255,246,232,0.58)" stroke-width="2.5"/>
+            <path d="M-40 916 C188 776 462 874 722 686 C802 628 850 588 880 568" fill="none" stroke="rgba(255,255,255,0.44)" stroke-width="2"/>
+          </svg>
+        `)
+      ].join(", ")
+    },
+    {
       id: "ios18-default",
       name: "iOS 18 Sắc Màu",
       background: [
@@ -27,32 +75,44 @@
     },
     {
       id: "ios26-liquid",
-      name: "iOS 26 Liquid Glass",
+      name: "iOS 26 Liquid Blue",
       background: [
         svgBg(`
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#0ea5e9"/>
-                <stop offset="50%" stop-color="#6366f1"/>
-                <stop offset="100%" stop-color="#ec4899"/>
+                <stop offset="0%" stop-color="#0284c7"/>
+                <stop offset="48%" stop-color="#4f46e5"/>
+                <stop offset="100%" stop-color="#a21caf"/>
               </linearGradient>
-              <radialGradient id="orb1" cx="30%" cy="30%" r="55%">
-                <stop offset="0%" stop-color="#a5f3fc" stop-opacity="0.95"/>
-                <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.45"/>
+              <linearGradient id="bWave1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.72"/>
+                <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.85"/>
+              </linearGradient>
+              <linearGradient id="bWave2" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f0abfc" stop-opacity="0.65"/>
+                <stop offset="55%" stop-color="#6366f1" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#0f172a" stop-opacity="0.85"/>
+              </linearGradient>
+              <radialGradient id="orb1" cx="24%" cy="22%" r="54%">
+                <stop offset="0%" stop-color="#cffafe" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.42"/>
                 <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0"/>
               </radialGradient>
-              <radialGradient id="orb2" cx="72%" cy="62%" r="50%">
-                <stop offset="0%" stop-color="#fbcfe8" stop-opacity="0.9"/>
-                <stop offset="55%" stop-color="#c084fc" stop-opacity="0.45"/>
+              <radialGradient id="orb2" cx="76%" cy="74%" r="52%">
+                <stop offset="0%" stop-color="#f5d0fe" stop-opacity="0.88"/>
+                <stop offset="55%" stop-color="#c084fc" stop-opacity="0.4"/>
                 <stop offset="100%" stop-color="#312e81" stop-opacity="0"/>
               </radialGradient>
             </defs>
             <rect width="800" height="1200" fill="url(#g1)"/>
-            <circle cx="240" cy="360" r="340" fill="url(#orb1)"/>
-            <circle cx="580" cy="760" r="360" fill="url(#orb2)"/>
-            <path d="M-80 650 Q260 440 520 690 T900 560 L900 1260 L-80 1260 Z" fill="rgba(255,255,255,0.14)"/>
-            <path d="M-60 420 Q300 620 560 360 T900 450" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="18"/>
+            <circle cx="200" cy="280" r="360" fill="url(#orb1)"/>
+            <path d="M-80 420 C160 240 420 460 660 260 C760 175 830 140 880 125 L880 860 C620 940 360 660 80 800 C-10 845 -50 880 -80 920 Z" fill="url(#bWave1)"/>
+            <path d="M-80 700 C180 540 460 680 720 480 C800 420 850 385 880 370 L880 1280 L-80 1280 Z" fill="url(#bWave2)"/>
+            <circle cx="610" cy="880" r="350" fill="url(#orb2)"/>
+            <path d="M-60 416 C170 238 425 456 665 256 C762 174 830 138 880 123" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="3"/>
+            <path d="M-60 696 C190 536 465 674 725 476 C802 418 850 384 880 368" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="2.5"/>
           </svg>
         `)
       ].join(", ")

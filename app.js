@@ -1,5 +1,5 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v2";
+  var STORAGE_KEY = "ios_lockscreen_sim_v3";
 
   var FONT_MAP = {
     tall: '"Barlow Condensed", -apple-system, sans-serif',
@@ -35,17 +35,17 @@
     battery: 86,
     charging: false,
     passcode: "",
-    wallpaperId: "ios26-liquid",
+    wallpaperId: "ios26-titan-glass",
     customWallpaperUrl: "",
-    wallpaperDim: 10,
+    wallpaperDim: 0,
     wallpaperBlur: 0,
     clockFont: "tall",
-    clockStretch: 1.45,
-    clockWeight: 600,
+    clockStretch: 1.65,
+    clockWeight: 400,
     clockColor: "#ffffff",
     clockGlass: true,
     showStatusBar: true,
-    showLockIcon: true,
+    showLockIcon: false,
     showBottomActions: true,
     showWidgets: false,
     weatherTemp: "26°",
@@ -159,7 +159,8 @@
       miniDateStr = enDays[d.getDay()].slice(0, 3) + ", " + enShort[d.getMonth()] + " " + d.getDate();
     }
 
-    $("timeDisplay").textContent = timeStr;
+    $("timeGlow").textContent = timeStr;
+    $("timeTop").textContent = timeStr;
     $("dateDisplay").textContent = dateStr;
     $("ipadMiniDate").textContent = miniDateStr;
   }
@@ -203,13 +204,17 @@
 
   function renderClockStyle() {
     var root = document.documentElement;
-    var stretch = Number(state.clockStretch) || 1.45;
+    var stretch = Number(state.clockStretch) || 1.65;
+    var color = state.clockColor || "#ffffff";
+    var timeEl = $("timeDisplay");
     root.style.setProperty("--clock-font", FONT_MAP[state.clockFont] || FONT_MAP.tall);
-    root.style.setProperty("--clock-weight", String(state.clockWeight || 600));
-    root.style.setProperty("--clock-color", state.clockColor || "#ffffff");
+    root.style.setProperty("--clock-weight", String(state.clockWeight || 400));
+    root.style.setProperty("--clock-color", color);
     root.style.setProperty("--clock-stretch", stretch.toFixed(2));
-    $("timeDisplay").classList.toggle("clock-glass", Boolean(state.clockGlass));
-    $("lblWeightVal").textContent = String(state.clockWeight || 600);
+    timeEl.classList.toggle("clock-glass", Boolean(state.clockGlass));
+    timeEl.classList.toggle("clock-wide", state.clockFont !== "tall");
+    timeEl.classList.toggle("clock-tinted", color.toLowerCase() !== "#ffffff");
+    $("lblWeightVal").textContent = String(state.clockWeight || 400);
     $("lblStretchVal").textContent = stretch.toFixed(2) + "x";
 
     document.querySelectorAll("[data-stretch]").forEach(function (btn) {
@@ -363,8 +368,8 @@
     $("inpCustomDate").disabled = Boolean(state.liveTime);
     $("chk24h").checked = Boolean(state.use24h);
     $("selLanguage").value = state.language;
-    $("rngClockStretch").value = String(state.clockStretch || 1.45);
-    $("rngFontWeight").value = String(state.clockWeight || 600);
+    $("rngClockStretch").value = String(state.clockStretch || 1.65);
+    $("rngFontWeight").value = String(state.clockWeight || 400);
     $("chkClockGlass").checked = Boolean(state.clockGlass);
     $("inpClockColor").value = state.clockColor || "#ffffff";
     $("rngWallpaperDim").value = String(state.wallpaperDim);
@@ -800,7 +805,7 @@
     // Clock style & stretch
     document.querySelectorAll("[data-stretch]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.45;
+        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.65;
         $("rngClockStretch").value = String(state.clockStretch);
         saveState();
         renderClockStyle();

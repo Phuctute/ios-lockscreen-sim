@@ -7,9 +7,9 @@
   --text-muted: #94a3b8;
   --accent: #3b82f6;
   --clock-font: "Barlow Condensed", -apple-system, sans-serif;
-  --clock-weight: 600;
+  --clock-weight: 400;
   --clock-color: #ffffff;
-  --clock-stretch: 1.45;
+  --clock-stretch: 1.65;
   --ls-scale: 1;
 }
 
@@ -452,7 +452,7 @@ body.device-ipad-landscape .ls-main {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin-top: 6px;
+  margin-top: 10px;
 }
 
 .lock-icon-btn {
@@ -469,35 +469,90 @@ body.device-ipad-landscape .ls-main {
 }
 
 .ls-date {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
   margin-top: 2px;
+  margin-bottom: 2px;
 }
 
 body:not(.device-iphone) .ls-date {
-  font-size: 22px;
+  font-size: 19px;
 }
 
 .ls-time {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
   font-family: var(--clock-font);
   font-weight: var(--clock-weight);
   color: var(--clock-color);
-  font-size: 92px;
-  line-height: 0.94;
-  letter-spacing: -0.025em;
+  font-size: 148px;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
   margin-top: 4px;
-  margin-bottom: calc((var(--clock-stretch) - 1) * 0.85em);
+  margin-bottom: calc((var(--clock-stretch) - 1) * 0.82em);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.24);
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: none;
   transform-origin: top center;
   transform: scaleY(var(--clock-stretch));
   transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.clock-layer {
+  grid-area: 1 / 1;
+  display: block;
+  white-space: nowrap;
+}
+
+.ls-time.clock-glass .clock-glow {
+  mix-blend-mode: overlay;
+  color: rgba(255, 255, 255, 0.92);
+  filter: blur(0.4px);
+}
+
+.ls-time.clock-glass .clock-top {
+  background: linear-gradient(
+    175deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.18) 38%,
+    rgba(255, 255, 255, 0.10) 58%,
+    rgba(255, 255, 255, 0.52) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1.4px rgba(255, 255, 255, 0.72);
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.22));
+}
+
+.ls-time.clock-glass.clock-tinted .clock-top {
+  background: linear-gradient(
+    175deg,
+    color-mix(in srgb, var(--clock-color) 72%, #fff) 0%,
+    color-mix(in srgb, var(--clock-color) 28%, transparent) 42%,
+    color-mix(in srgb, var(--clock-color) 62%, transparent) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1.4px color-mix(in srgb, var(--clock-color) 80%, #fff);
+}
+
+.ls-time:not(.clock-glass) .clock-glow {
+  display: none;
+}
+
+.ls-time:not(.clock-glass) .clock-top {
+  color: var(--clock-color);
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.28);
+}
+
+.ls-time.clock-wide {
+  font-size: 102px;
 }
 
 body.fullscreen-mode .ls-time {
@@ -509,15 +564,10 @@ body.fullscreen-mode .ls-time.holding {
   opacity: 0.72;
 }
 
-.ls-time.clock-glass {
-  opacity: 0.9;
-  -webkit-text-stroke: 0.7px rgba(255, 255, 255, 0.42);
-  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.28);
-  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.25));
-}
-
-body.device-ipad-portrait .ls-time { font-size: 112px; }
-body.device-ipad-landscape .ls-time { font-size: 102px; }
+body.device-ipad-portrait .ls-time { font-size: 195px; }
+body.device-ipad-landscape .ls-time { font-size: 175px; }
+body.device-ipad-portrait .ls-time.clock-wide { font-size: 132px; }
+body.device-ipad-landscape .ls-time.clock-wide { font-size: 118px; }
 
 /* Widgets Row */
 .widgets-row {
@@ -526,7 +576,8 @@ body.device-ipad-landscape .ls-time { font-size: 102px; }
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 8px;
+  margin-bottom: 10px;
   width: 100%;
   max-width: 440px;
 }
@@ -746,12 +797,17 @@ body:not(.device-iphone) .quick-circle-btn {
 }
 
 .quick-circle-btn {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(15, 18, 26, 0.42);
-  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06));
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.2),
+    0 8px 24px rgba(0, 0, 0, 0.24);
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -964,11 +1020,15 @@ body.fullscreen-mode .ls-bottom {
 }
 
 body.fullscreen-mode .ls-time {
-  font-size: clamp(72px, 14vmin, 118px);
+  font-size: clamp(128px, min(39vw, 24dvh), 215px);
+}
+
+body.fullscreen-mode .ls-time.clock-wide {
+  font-size: clamp(84px, min(26vw, 17dvh), 150px);
 }
 
 body.fullscreen-mode .ls-date {
-  font-size: clamp(17px, 2.8vmin, 24px);
+  font-size: clamp(16px, 2.5vmin, 22px);
 }
 
 body.fullscreen-mode .ls-stack,

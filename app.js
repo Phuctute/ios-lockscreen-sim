@@ -1,12 +1,12 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v1";
+  var STORAGE_KEY = "ios_lockscreen_sim_v2";
 
   var FONT_MAP = {
+    tall: '"Barlow Condensed", -apple-system, sans-serif',
     sf: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
     serif: '"Playfair Display", Georgia, serif',
     rounded: '"Rubik", -apple-system, sans-serif',
-    modern: '"Space Grotesk", -apple-system, sans-serif',
-    geometric: '"Outfit", -apple-system, sans-serif'
+    modern: '"Space Grotesk", -apple-system, sans-serif'
   };
 
   var APP_COLORS = {
@@ -17,14 +17,6 @@
     "Điện thoại": { bg: "#16a34a", glyph: "📞" },
     Mail: { bg: "#2563eb", glyph: "✉" },
     Instagram: { bg: "linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6)", glyph: "📷" }
-  };
-
-  var PRESET_NOTIFS = {
-    zalo: { app: "Zalo", title: "Minh Anh", body: "Tối nay 8h đi cafe nhé, nhớ mang theo iPad!", time: "2 phút trước" },
-    imessage: { app: "Tin nhắn", title: "Mẹ", body: "Về ăn cơm chưa con?", time: "bây giờ" },
-    bank: { app: "Ngân hàng", title: "Biến động số dư", body: "TK 1903xxxx +15.000.000 VND. ND: Chuyển khoản lương tháng 12.", time: "5 phút trước" },
-    missed: { app: "Điện thoại", title: "Cuộc gọi nhỡ", body: "Anh Tuấn (2)", time: "12 phút trước" },
-    messenger: { app: "Messenger", title: "Nhóm Thiết Kế UI", body: "Hoàng vừa gửi một ảnh.", time: "18 phút trước" }
   };
 
   var DEFAULT_STATE = {
@@ -43,33 +35,27 @@
     battery: 86,
     charging: false,
     passcode: "",
-    wallpaperId: "ios18-default",
+    wallpaperId: "ios26-liquid",
     customWallpaperUrl: "",
     wallpaperDim: 10,
     wallpaperBlur: 0,
-    clockFont: "sf",
-    clockWeight: 700,
+    clockFont: "tall",
+    clockStretch: 1.45,
+    clockWeight: 600,
     clockColor: "#ffffff",
     clockGlass: true,
-    showWidgets: true,
+    showStatusBar: true,
+    showLockIcon: true,
+    showBottomActions: true,
+    showWidgets: false,
     weatherTemp: "26°",
     weatherCity: "TP.HCM",
-    calTitle: "Họp dự án UI",
-    calSub: "09:30 – 10:15",
-    showMusic: true,
-    musicTitle: "Nơi Này Có Anh",
-    musicArtist: "Sơn Tùng M-TP",
-    musicPlaying: false,
     isLocked: true,
-    notifications: [
-      { id: "n1", app: "Zalo", title: "Minh Anh", body: "Tối nay 8h đi cafe nhé!", time: "2 phút trước" },
-      { id: "n2", app: "Tin nhắn", title: "Apple", body: "Mã xác minh Apple ID của bạn là: 482910.", time: "9 phút trước" }
-    ]
+    notifications: []
   };
 
   var state = loadState();
   var enteredPasscode = "";
-  var musicProgress = 38;
   var clockHoldTimer = null;
   var fsHintTimer = null;
 
@@ -102,7 +88,6 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (err) {
-      // Ignore quota error when storing large custom uploaded images
       try {
         var slim = Object.assign({}, state, { customWallpaperUrl: "" });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
@@ -156,13 +141,9 @@
 
     var hours = d.getHours();
     var mins = String(d.getMinutes()).padStart(2, "0");
-    var timeStr;
-    if (state.use24h) {
-      timeStr = String(hours).padStart(2, "0") + ":" + mins;
-    } else {
-      var h12 = hours % 12 || 12;
-      timeStr = h12 + ":" + mins;
-    }
+    var timeStr = state.use24h
+      ? String(hours).padStart(2, "0") + ":" + mins
+      : (hours % 12 || 12) + ":" + mins;
 
     var dateStr;
     var miniDateStr;
@@ -213,7 +194,6 @@
     $("batteryIcon").classList.toggle("is-charging", Boolean(state.charging));
     $("lblBatteryVal").textContent = pct + "%";
 
-    // Battery ring widget
     $("widgetBatteryVal").textContent = pct + "%";
     var circumference = 113.1;
     var offset = circumference - (pct / 100) * circumference;
@@ -223,11 +203,19 @@
 
   function renderClockStyle() {
     var root = document.documentElement;
-    root.style.setProperty("--clock-font", FONT_MAP[state.clockFont] || FONT_MAP.sf);
-    root.style.setProperty("--clock-weight", String(state.clockWeight || 700));
+    var stretch = Number(state.clockStretch) || 1.45;
+    root.style.setProperty("--clock-font", FONT_MAP[state.clockFont] || FONT_MAP.tall);
+    root.style.setProperty("--clock-weight", String(state.clockWeight || 600));
     root.style.setProperty("--clock-color", state.clockColor || "#ffffff");
+    root.style.setProperty("--clock-stretch", stretch.toFixed(2));
     $("timeDisplay").classList.toggle("clock-glass", Boolean(state.clockGlass));
-    $("lblWeightVal").textContent = String(state.clockWeight || 700);
+    $("lblWeightVal").textContent = String(state.clockWeight || 600);
+    $("lblStretchVal").textContent = stretch.toFixed(2) + "x";
+
+    document.querySelectorAll("[data-stretch]").forEach(function (btn) {
+      var val = parseFloat(btn.getAttribute("data-stretch"));
+      btn.classList.toggle("active", Math.abs(val - stretch) < 0.04);
+    });
   }
 
   function renderLockIcon() {
@@ -239,6 +227,14 @@
       svg.innerHTML =
         '<path d="M18 10h-7V7a3 3 0 0 1 5.66-1.36l1.79-.89A5 5 0 0 0 9 7v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2z"/>';
     }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function renderNotifications() {
@@ -293,14 +289,6 @@
     renderNotifications();
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
   function renderWallpapersGrid() {
     var grid = $("wallpaperGrid");
     grid.innerHTML = "";
@@ -341,28 +329,15 @@
       el.classList.toggle("active", el.getAttribute("data-device") === state.device);
     });
 
-    $("carrierText").textContent = state.carrier || "Viettel";
+    $("statusBar").classList.toggle("hidden", !state.showStatusBar);
+    $("lockIconBtn").classList.toggle("hidden", !state.showLockIcon);
+    $("bottomQuickActions").classList.toggle("hidden", !state.showBottomActions);
     $("widgetsRow").classList.toggle("hidden", !state.showWidgets);
+
+    $("carrierText").textContent = state.carrier || "Viettel";
     $("widgetWeatherTemp").textContent = state.weatherTemp || "26°";
     $("widgetWeatherCity").textContent = state.weatherCity || "TP.HCM";
-    $("widgetCalTitle").textContent = state.calTitle || "Lịch";
-    $("widgetCalSub").textContent = state.calSub || "";
-    $("widgetCalSub").previousElementSibling; // no-op
-    var calBadge = document.querySelector(".w-cal-badge");
-    if (calBadge) {
-      var d = state.liveTime ? new Date() : new Date((state.customDate || "2026-12-15") + "T12:00:00");
-      calBadge.textContent = isNaN(d.getDate()) ? "15" : String(d.getDate());
-    }
 
-    $("musicWidget").classList.toggle("hidden", !state.showMusic);
-    $("musicTitle").textContent = state.musicTitle || "";
-    $("musicArtist").textContent = state.musicArtist || "";
-    $("musicWave").classList.toggle("playing", Boolean(state.musicPlaying));
-    $("iconPlay").classList.toggle("hidden", Boolean(state.musicPlaying));
-    $("iconPause").classList.toggle("hidden", !state.musicPlaying);
-
-    $("swipeHint").textContent =
-      state.language === "en" ? "Swipe up or tap bar to unlock" : "Vuốt lên hoặc bấm thanh dưới để mở khóa";
     $("passcodePrompt").textContent = state.language === "en" ? "Enter Passcode" : "Nhập mật mã";
     $("btnPasscodeEmergency").textContent = state.language === "en" ? "Emergency" : "Khẩn cấp";
     $("btnPasscodeCancel").textContent = state.language === "en" ? "Cancel" : "Hủy";
@@ -388,25 +363,24 @@
     $("inpCustomDate").disabled = Boolean(state.liveTime);
     $("chk24h").checked = Boolean(state.use24h);
     $("selLanguage").value = state.language;
+    $("rngClockStretch").value = String(state.clockStretch || 1.45);
+    $("rngFontWeight").value = String(state.clockWeight || 600);
+    $("chkClockGlass").checked = Boolean(state.clockGlass);
+    $("inpClockColor").value = state.clockColor || "#ffffff";
+    $("rngWallpaperDim").value = String(state.wallpaperDim);
+    $("rngWallpaperBlur").value = String(state.wallpaperBlur);
+    $("chkShowStatusBar").checked = Boolean(state.showStatusBar);
+    $("chkShowLockIcon").checked = Boolean(state.showLockIcon);
+    $("chkShowBottomActions").checked = Boolean(state.showBottomActions);
+    $("chkShowWidgets").checked = Boolean(state.showWidgets);
+    $("inpWeatherTemp").value = state.weatherTemp;
+    $("inpWeatherCity").value = state.weatherCity;
     $("inpCarrier").value = state.carrier;
     $("selNetwork").value = state.network;
     $("rngSignal").value = String(state.signal);
     $("rngBattery").value = String(state.battery);
     $("chkCharging").checked = Boolean(state.charging);
     $("inpPasscode").value = state.passcode || "";
-    $("rngWallpaperDim").value = String(state.wallpaperDim);
-    $("rngWallpaperBlur").value = String(state.wallpaperBlur);
-    $("rngFontWeight").value = String(state.clockWeight);
-    $("chkClockGlass").checked = Boolean(state.clockGlass);
-    $("inpClockColor").value = state.clockColor || "#ffffff";
-    $("chkShowWidgets").checked = Boolean(state.showWidgets);
-    $("inpWeatherTemp").value = state.weatherTemp;
-    $("inpWeatherCity").value = state.weatherCity;
-    $("inpCalTitle").value = state.calTitle;
-    $("inpCalSub").value = state.calSub;
-    $("chkShowMusic").checked = Boolean(state.showMusic);
-    $("inpMusicTitle").value = state.musicTitle;
-    $("inpMusicArtist").value = state.musicArtist;
 
     document.querySelectorAll(".font-chip").forEach(function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-font") === state.clockFont);
@@ -416,7 +390,6 @@
     });
   }
 
-  // Passcode Handling
   function openPasscode() {
     enteredPasscode = "";
     updatePasscodeDots();
@@ -524,16 +497,6 @@
     if (timeEl) timeEl.classList.remove("holding");
   }
 
-  function triggerFaceId() {
-    var di = $("dynamicIsland");
-    di.classList.add("scanning");
-    state.isLocked = !state.isLocked;
-    renderLockIcon();
-    setTimeout(function () {
-      di.classList.remove("scanning");
-    }, 1100);
-  }
-
   function bindEvents() {
     window.addEventListener("resize", updateScale);
     window.addEventListener("orientationchange", function () {
@@ -548,7 +511,7 @@
     $("panelBackdrop").addEventListener("click", closePanelDrawer);
     $("btnClosePanel").addEventListener("click", closePanelDrawer);
 
-    // Touch swipe-up from bottom of lock screen to open Passcode
+    // Touch swipe-up from bottom to open Passcode
     var touchStartY = 0;
     var touchInBottomZone = false;
     var lockScreenEl = $("lockScreen");
@@ -648,18 +611,18 @@
         if (e.key === "Escape") closePasscode();
         return;
       }
-      if (e.key === "Escape" && state.fullscreen) {
-        exitFullscreenMode();
-      }
+      if (e.key === "Escape" && state.fullscreen) exitFullscreenMode();
       if ((e.key === "h" || e.key === "H") && document.activeElement.tagName !== "INPUT") {
         if (state.fullscreen) exitFullscreenMode();
         else enterFullscreenMode();
       }
     });
 
-    // Interactive hardware/lock screen actions
-    $("lockIconBtn").addEventListener("click", triggerFaceId);
-    $("dynamicIsland").addEventListener("click", triggerFaceId);
+    // Lock icon & Bottom actions
+    $("lockIconBtn").addEventListener("click", function () {
+      state.isLocked = !state.isLocked;
+      renderLockIcon();
+    });
 
     $("btnFlashlight").addEventListener("click", function () {
       this.classList.toggle("active");
@@ -673,13 +636,7 @@
       flash.classList.add("flash");
     });
 
-    $("btnMusicPlay").addEventListener("click", function () {
-      state.musicPlaying = !state.musicPlaying;
-      saveState();
-      renderAll();
-    });
-
-    // Inputs bindings
+    // Time, Date & Visibility Toggles
     $("chkShowBezel").addEventListener("change", function () {
       state.showBezel = this.checked;
       saveState();
@@ -718,6 +675,41 @@
       renderAll();
     });
 
+    $("chkShowStatusBar").addEventListener("change", function () {
+      state.showStatusBar = this.checked;
+      saveState();
+      renderAll();
+    });
+
+    $("chkShowLockIcon").addEventListener("change", function () {
+      state.showLockIcon = this.checked;
+      saveState();
+      renderAll();
+    });
+
+    $("chkShowBottomActions").addEventListener("change", function () {
+      state.showBottomActions = this.checked;
+      saveState();
+      renderAll();
+    });
+
+    $("chkShowWidgets").addEventListener("change", function () {
+      state.showWidgets = this.checked;
+      saveState();
+      renderAll();
+    });
+
+    ["inpWeatherTemp", "inpWeatherCity"].forEach(function (id) {
+      $(id).addEventListener("input", function () {
+        var key = id.replace("inp", "");
+        key = key.charAt(0).toLowerCase() + key.slice(1);
+        state[key] = this.value;
+        saveState();
+        renderAll();
+      });
+    });
+
+    // Status bar details
     $("inpCarrier").addEventListener("input", function () {
       state.carrier = this.value;
       saveState();
@@ -754,7 +746,23 @@
       saveState();
     });
 
-    // Wallpaper file upload & URL
+    // Wallpaper & Quick Daily Shuffle
+    $("btnRandomLook").addEventListener("click", function () {
+      var list = window.IOS_WALLPAPERS || [];
+      if (list.length > 1) {
+        var candidates = list.filter(function (w) { return w.id !== state.wallpaperId; });
+        var pick = candidates[Math.floor(Math.random() * candidates.length)];
+        state.wallpaperId = pick.id;
+        state.customWallpaperUrl = "";
+      }
+      var tints = ["#ffffff", "#e0f2fe", "#fde68a", "#fbcfe8", "#c4b5fd"];
+      var stretches = [1.3, 1.45, 1.65, 1.85];
+      state.clockColor = tints[Math.floor(Math.random() * tints.length)];
+      state.clockStretch = stretches[Math.floor(Math.random() * stretches.length)];
+      saveState();
+      renderAll();
+    });
+
     $("inpWallpaperFile").addEventListener("change", function () {
       var file = this.files && this.files[0];
       if (!file) return;
@@ -789,7 +797,22 @@
       renderWallpaper();
     });
 
-    // Clock styles
+    // Clock style & stretch
+    document.querySelectorAll("[data-stretch]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.45;
+        $("rngClockStretch").value = String(state.clockStretch);
+        saveState();
+        renderClockStyle();
+      });
+    });
+
+    $("rngClockStretch").addEventListener("input", function () {
+      state.clockStretch = parseFloat(this.value) || 1;
+      saveState();
+      renderClockStyle();
+    });
+
     document.querySelectorAll(".font-chip").forEach(function (btn) {
       btn.addEventListener("click", function () {
         state.clockFont = btn.getAttribute("data-font");
@@ -824,40 +847,7 @@
       renderClockStyle();
     });
 
-    // Widgets & Music
-    $("chkShowWidgets").addEventListener("change", function () {
-      state.showWidgets = this.checked;
-      saveState();
-      renderAll();
-    });
-
-    ["inpWeatherTemp", "inpWeatherCity", "inpCalTitle", "inpCalSub", "inpMusicTitle", "inpMusicArtist"].forEach(function (id) {
-      $(id).addEventListener("input", function () {
-        var key = id.replace("inp", "");
-        key = key.charAt(0).toLowerCase() + key.slice(1);
-        state[key] = this.value;
-        saveState();
-        renderAll();
-      });
-    });
-
-    $("chkShowMusic").addEventListener("change", function () {
-      state.showMusic = this.checked;
-      saveState();
-      renderAll();
-    });
-
-    // Notifications
-    document.querySelectorAll("[data-preset]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var preset = PRESET_NOTIFS[btn.getAttribute("data-preset")];
-        if (!preset) return;
-        state.notifications.unshift(Object.assign({ id: "n_" + Date.now() }, preset));
-        saveState();
-        renderNotifications();
-      });
-    });
-
+    // Optional notifications
     $("btnAddNotif").addEventListener("click", function () {
       var app = $("inpNotifApp").value;
       var title = $("inpNotifTitle").value.trim() || app;
@@ -889,13 +879,8 @@
     });
   }
 
-  // Live clock tick & simulated music progress
   setInterval(function () {
     if (state.liveTime) formatDateAndTime();
-    if (state.musicPlaying) {
-      musicProgress = (musicProgress + 0.5) % 100;
-      $("musicBarFill").style.width = musicProgress.toFixed(1) + "%";
-    }
   }, 1000);
 
   bindEvents();

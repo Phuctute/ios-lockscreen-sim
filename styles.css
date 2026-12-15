@@ -6,9 +6,10 @@
   --text-ui: #f1f5f9;
   --text-muted: #94a3b8;
   --accent: #3b82f6;
-  --clock-font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-  --clock-weight: 700;
+  --clock-font: "Barlow Condensed", -apple-system, sans-serif;
+  --clock-weight: 600;
   --clock-color: #ffffff;
+  --clock-stretch: 1.45;
   --ls-scale: 1;
 }
 
@@ -326,52 +327,6 @@ body:not(.device-iphone) .ipad-mini-date {
   display: inline;
 }
 
-.dynamic-island {
-  position: relative;
-  width: 122px;
-  height: 35px;
-  border-radius: 999px;
-  background: #050507;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 11px;
-  cursor: pointer;
-  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s ease;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-}
-
-.dynamic-island.scanning {
-  width: 156px;
-  height: 40px;
-}
-
-body:not(.device-iphone) .dynamic-island {
-  display: none;
-}
-
-.di-camera {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #2b3c6b, #080a12 70%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.di-faceid {
-  color: #4ade80;
-  display: inline-flex;
-  opacity: 0;
-  transform: scale(0.7);
-  transition: all 0.25s ease;
-}
-
-.dynamic-island.scanning .di-faceid {
-  opacity: 1;
-  transform: scale(1);
-}
-
 /* Signal Bars */
 .signal-bars {
   display: inline-flex;
@@ -531,14 +486,17 @@ body:not(.device-iphone) .ls-date {
   font-weight: var(--clock-weight);
   color: var(--clock-color);
   font-size: 92px;
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-  margin-top: 2px;
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  margin-top: 4px;
+  margin-bottom: calc((var(--clock-stretch) - 1) * 0.85em);
   font-variant-numeric: tabular-nums;
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.24);
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: none;
+  transform-origin: top center;
+  transform: scaleY(var(--clock-stretch));
   transition: transform 0.25s ease, opacity 0.2s ease;
 }
 
@@ -547,13 +505,14 @@ body.fullscreen-mode .ls-time {
 }
 
 body.fullscreen-mode .ls-time.holding {
-  transform: scale(0.93);
+  transform: scaleY(var(--clock-stretch)) scale(0.94);
   opacity: 0.72;
 }
 
 .ls-time.clock-glass {
-  opacity: 0.84;
-  -webkit-text-stroke: 0.6px rgba(255, 255, 255, 0.35);
+  opacity: 0.9;
+  -webkit-text-stroke: 0.7px rgba(255, 255, 255, 0.42);
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.28);
   filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.25));
 }
 
@@ -610,34 +569,13 @@ body.device-ipad-landscape .ls-time { font-size: 102px; }
 .w-temp { font-size: 16px; font-weight: 700; }
 .w-city { font-size: 11px; opacity: 0.85; font-weight: 500; }
 
-.w-cal-badge {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(239, 68, 68, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.w-cal-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.w-cal-title { font-size: 12px; font-weight: 600; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.w-cal-sub { font-size: 10.5px; opacity: 0.82; }
-
 .ring-svg {
   width: 44px;
   height: 44px;
   transform: rotate(-90deg);
 }
 
-.ring-track, .fit-track-r, .fit-track-g, .fit-track-b {
+.ring-track {
   fill: none;
   stroke-width: 4;
   stroke: rgba(255, 255, 255, 0.2);
@@ -658,17 +596,6 @@ body.device-ipad-landscape .ls-time { font-size: 102px; }
   font-size: 11px;
   font-weight: 700;
 }
-
-.fit-track-r, .fit-track-g, .fit-track-b,
-.fit-fill-r, .fit-fill-g, .fit-fill-b {
-  fill: none;
-  stroke-width: 3.4;
-  stroke-linecap: round;
-}
-
-.fit-fill-r { stroke: #fb7185; stroke-dasharray: 113.1; stroke-dashoffset: 24; }
-.fit-fill-g { stroke: #a3e635; stroke-dasharray: 81.6; stroke-dashoffset: 20; }
-.fit-fill-b { stroke: #38bdf8; stroke-dasharray: 50.2; stroke-dashoffset: 12; }
 
 /* Stack Area */
 .ls-stack {
@@ -700,130 +627,6 @@ body.device-ipad-landscape .ls-stack {
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
-
-/* Now Playing */
-.music-widget {
-  border-radius: 24px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.music-top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.music-art {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #f43f5e, #8b5cf6 60%, #3b82f6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
-}
-
-.music-meta {
-  flex: 1;
-  min-width: 0;
-}
-
-.music-title {
-  font-size: 14.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.music-artist {
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.72);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.music-wave {
-  display: flex;
-  align-items: flex-end;
-  gap: 2.5px;
-  height: 16px;
-}
-
-.music-wave span {
-  width: 3px;
-  height: 5px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.78);
-}
-
-.music-wave.playing span {
-  animation: waveBar 0.8s ease-in-out infinite alternate;
-}
-
-.music-wave.playing span:nth-child(2) { animation-delay: 0.18s; }
-.music-wave.playing span:nth-child(3) { animation-delay: 0.35s; }
-.music-wave.playing span:nth-child(4) { animation-delay: 0.1s; }
-
-@keyframes waveBar {
-  from { height: 4px; }
-  to { height: 16px; }
-}
-
-.music-progress-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.music-time {
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.65);
-  font-variant-numeric: tabular-nums;
-}
-
-.music-bar {
-  flex: 1;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  overflow: hidden;
-}
-
-.music-bar-fill {
-  height: 100%;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 999px;
-  transition: width 0.4s linear;
-}
-
-.music-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-}
-
-.m-ctrl-btn {
-  background: transparent;
-  border: none;
-  color: #fff;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.9;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.m-ctrl-btn:hover { opacity: 1; transform: scale(1.1); }
-.m-ctrl-btn:active { transform: scale(0.92); }
 
 /* Notifications */
 .notifications-list {
@@ -966,13 +769,6 @@ body:not(.device-iphone) .quick-circle-btn {
   background: rgba(255, 255, 255, 0.92);
   color: #0b0d12;
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.55);
-}
-
-.swipe-hint {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.65);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-  opacity: 0.78;
 }
 
 .home-indicator-btn {
@@ -1277,10 +1073,31 @@ body.panel-hidden .control-panel {
 
 .panel-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--border-ui);
+}
+
+.btn-random-look {
+  width: 100%;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.32), rgba(139, 92, 246, 0.28));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.btn-random-look:hover {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.45), rgba(139, 92, 246, 0.42));
+}
+
+.btn-random-look:active {
+  transform: scale(0.98);
 }
 
 .tab-btn {

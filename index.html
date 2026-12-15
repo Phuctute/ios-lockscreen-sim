@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Rubik:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Rubik:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -58,7 +58,7 @@
       <!-- Scaled Device Wrapper -->
       <div id="deviceViewport" class="device-viewport">
         <div id="deviceFrame" class="device-frame">
-          <!-- Hardware Side Buttons (iPhone / iPad) -->
+          <!-- Hardware Side Buttons -->
           <div class="hw-btn hw-mute" aria-hidden="true"></div>
           <div class="hw-btn hw-vol-up" aria-hidden="true"></div>
           <div class="hw-btn hw-vol-down" aria-hidden="true"></div>
@@ -78,23 +78,6 @@
                 <span id="carrierText" class="carrier-text">Viettel</span>
                 <span id="ipadMiniDate" class="ipad-mini-date">Thứ Ba, 15 thg 12</span>
               </div>
-
-              <!-- Dynamic Island (iPhone only) -->
-              <button
-                type="button"
-                id="dynamicIsland"
-                class="dynamic-island"
-                title="Bấm để mô phỏng Face ID"
-                aria-label="Dynamic Island"
-              >
-                <span class="di-camera"></span>
-                <span id="diFaceIdIcon" class="di-faceid" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2" />
-                    <path d="M9 9v1M15 9v1M12 9v3h-1M9.5 15a3.5 3.5 0 0 0 5 0" />
-                  </svg>
-                </span>
-              </button>
 
               <div class="status-right">
                 <span id="signalBars" class="signal-bars" aria-label="Sóng di động"></span>
@@ -122,7 +105,7 @@
 
             <!-- Lock Screen Content -->
             <div class="ls-main">
-              <!-- Header: Lock Icon + Date + Clock -->
+              <!-- Header: Lock Icon + Date + Stretched Clock -->
               <div class="ls-header">
                 <button type="button" id="lockIconBtn" class="lock-icon-btn" title="Bấm để khóa / mở khóa">
                   <svg id="lockIconSvg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
@@ -133,8 +116,8 @@
                 <div id="timeDisplay" class="ls-time">23:29</div>
               </div>
 
-              <!-- Widgets Row -->
-              <div id="widgetsRow" class="widgets-row">
+              <!-- Optional Widgets Row (Weather + Battery only) -->
+              <div id="widgetsRow" class="widgets-row hidden">
                 <div class="widget-pill widget-weather" title="Thời tiết">
                   <div class="widget-icon-sun">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
@@ -155,91 +138,23 @@
                   </svg>
                   <span id="widgetBatteryVal" class="ring-label">86%</span>
                 </div>
-
-                <div class="widget-pill widget-calendar" title="Lịch sắp tới">
-                  <div class="w-cal-badge">15</div>
-                  <div class="w-cal-text">
-                    <span id="widgetCalTitle" class="w-cal-title">Họp dự án UI</span>
-                    <span id="widgetCalSub" class="w-cal-sub">09:30 – 10:15</span>
-                  </div>
-                </div>
-
-                <div class="widget-circle widget-fitness" title="Vận động">
-                  <svg viewBox="0 0 44 44" class="ring-svg">
-                    <circle class="fit-track-r" cx="22" cy="22" r="18" />
-                    <circle class="fit-fill-r" cx="22" cy="22" r="18" />
-                    <circle class="fit-track-g" cx="22" cy="22" r="13" />
-                    <circle class="fit-fill-g" cx="22" cy="22" r="13" />
-                    <circle class="fit-track-b" cx="22" cy="22" r="8" />
-                    <circle class="fit-fill-b" cx="22" cy="22" r="8" />
-                  </svg>
-                </div>
               </div>
 
-              <!-- Middle Flexible Stack: Music + Notifications -->
+              <!-- Optional Notifications Stack -->
               <div class="ls-stack">
-                <!-- Now Playing Widget -->
-                <div id="musicWidget" class="music-widget ios-glass">
-                  <div class="music-top">
-                    <div id="musicArt" class="music-art">
-                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                        <path d="M9 18V5l12-2v13" />
-                        <circle cx="6" cy="18" r="3" />
-                        <circle cx="18" cy="16" r="3" />
-                      </svg>
-                    </div>
-                    <div class="music-meta">
-                      <div id="musicTitle" class="music-title">Nơi Này Có Anh</div>
-                      <div id="musicArtist" class="music-artist">Sơn Tùng M-TP</div>
-                    </div>
-                    <div class="music-wave" id="musicWave" aria-hidden="true">
-                      <span></span><span></span><span></span><span></span>
-                    </div>
-                  </div>
-                  <div class="music-progress-wrap">
-                    <span id="musicElapsed" class="music-time">1:24</span>
-                    <div class="music-bar">
-                      <div id="musicBarFill" class="music-bar-fill" style="width: 38%"></div>
-                    </div>
-                    <span class="music-time">-2:18</span>
-                  </div>
-                  <div class="music-controls">
-                    <button type="button" id="btnMusicPrev" class="m-ctrl-btn" aria-label="Bài trước">
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                        <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
-                      </svg>
-                    </button>
-                    <button type="button" id="btnMusicPlay" class="m-ctrl-btn m-play-btn" aria-label="Phát / Tạm dừng">
-                      <svg id="iconPlay" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                        <path d="M8 5v14l11-7z" />
-                      </svg>
-                      <svg id="iconPause" class="hidden" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                        <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
-                      </svg>
-                    </button>
-                    <button type="button" id="btnMusicNext" class="m-ctrl-btn" aria-label="Bài tiếp">
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                        <path d="M16 6h2v12h-2zm-1.5 6L6 6v12z" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Notifications Stack -->
                 <div id="notificationsList" class="notifications-list" aria-live="polite"></div>
               </div>
             </div>
 
             <!-- Bottom Actions & Home Bar -->
             <div class="ls-bottom">
-              <div class="bottom-quick-actions">
+              <div id="bottomQuickActions" class="bottom-quick-actions">
                 <button type="button" id="btnFlashlight" class="quick-circle-btn" title="Đèn pin" aria-label="Đèn pin">
                   <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 2h6v4l2 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3V2z" />
                     <path d="M12 12v3" />
                   </svg>
                 </button>
-                <div class="swipe-hint" id="swipeHint">Vuốt lên hoặc bấm thanh dưới để mở khóa</div>
                 <button type="button" id="btnCamera" class="quick-circle-btn" title="Camera" aria-label="Camera">
                   <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
                     <path d="M9.4 4 7.8 6H5a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-2.8l-1.6-2H9.4zM12 17.5a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" />
@@ -312,17 +227,16 @@
         </div>
       </div>
 
-      <!-- Tabs -->
+      <!-- 3 Clean Tabs -->
       <nav class="panel-tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="time">Giờ &amp; Máy</button>
+        <button type="button" class="tab-btn active" data-tab="clock">Đồng hồ</button>
         <button type="button" class="tab-btn" data-tab="wallpaper">Hình nền</button>
-        <button type="button" class="tab-btn" data-tab="style">Giao diện</button>
-        <button type="button" class="tab-btn" data-tab="notify">Thông báo</button>
+        <button type="button" class="tab-btn" data-tab="options">Tùy chọn</button>
       </nav>
 
       <div class="panel-body">
-        <!-- TAB 1: Device & Time -->
-        <section class="tab-pane active" data-pane="time">
+        <!-- TAB 1: Clock & Device -->
+        <section class="tab-pane active" data-pane="clock">
           <div class="ctrl-group">
             <h3>Thiết bị &amp; Khung viền</h3>
             <div class="grid-3">
@@ -368,7 +282,113 @@
           </div>
 
           <div class="ctrl-group">
-            <h3>Thanh trạng thái &amp; Mật mã</h3>
+            <h3>Đồng hồ kéo dài (iOS mới)</h3>
+            <div class="grid-3">
+              <button type="button" class="chip-btn" data-stretch="1">Thường</button>
+              <button type="button" class="chip-btn active" data-stretch="1.45">iOS mới</button>
+              <button type="button" class="chip-btn" data-stretch="1.85">Siêu dài</button>
+            </div>
+            <div class="range-row">
+              <span>Độ kéo dài: <strong id="lblStretchVal">1.45x</strong></span>
+              <input type="range" id="rngClockStretch" min="1" max="2.1" step="0.05" value="1.45" />
+            </div>
+            <div id="fontGrid" class="font-grid">
+              <button type="button" class="font-chip active" data-font="tall">iOS mới</button>
+              <button type="button" class="font-chip" data-font="sf">Mặc định</button>
+              <button type="button" class="font-chip" data-font="serif">Cổ điển</button>
+              <button type="button" class="font-chip" data-font="rounded">Bo tròn</button>
+              <button type="button" class="font-chip" data-font="modern">Hiện đại</button>
+            </div>
+            <div class="range-row">
+              <span>Độ dày chữ: <strong id="lblWeightVal">600</strong></span>
+              <input type="range" id="rngFontWeight" min="300" max="800" step="100" value="600" />
+            </div>
+            <label class="switch-row">
+              <span>Hiệu ứng kính mờ (Liquid Glass)</span>
+              <input type="checkbox" id="chkClockGlass" checked />
+            </label>
+            <div class="swatch-row" aria-label="Màu chữ đồng hồ">
+              <button type="button" class="swatch active" data-color="#ffffff" style="background:#ffffff"></button>
+              <button type="button" class="swatch" data-color="#e0f2fe" style="background:#e0f2fe"></button>
+              <button type="button" class="swatch" data-color="#fde68a" style="background:#fde68a"></button>
+              <button type="button" class="swatch" data-color="#fbcfe8" style="background:#fbcfe8"></button>
+              <button type="button" class="swatch" data-color="#c4b5fd" style="background:#c4b5fd"></button>
+              <button type="button" class="swatch" data-color="#bbf7d0" style="background:#bbf7d0"></button>
+              <input type="color" id="inpClockColor" value="#ffffff" title="Chọn màu bất kỳ" />
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Wallpaper -->
+        <section class="tab-pane" data-pane="wallpaper">
+          <button type="button" id="btnRandomLook" class="btn-random-look">
+            Đổi nhanh giao diện hôm nay
+          </button>
+
+          <div class="ctrl-group">
+            <h3>Bộ sưu tập hình nền iOS mới</h3>
+            <div id="wallpaperGrid" class="wallpaper-grid"></div>
+          </div>
+
+          <div class="ctrl-group">
+            <h3>Tự chọn hình nền riêng</h3>
+            <label class="upload-box">
+              <input type="file" id="inpWallpaperFile" accept="image/*" />
+              <span>Tải ảnh từ máy lên (JPG, PNG, WebP)</span>
+            </label>
+            <div class="url-row">
+              <input type="url" id="inpWallpaperUrl" placeholder="Hoặc dán link ảnh (https://...)" />
+              <button type="button" id="btnApplyWallpaperUrl" class="mini-btn">Áp dụng</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <h3>Hiệu ứng nền</h3>
+            <div class="range-row">
+              <span>Độ tối nền: <strong id="lblDimVal">10%</strong></span>
+              <input type="range" id="rngWallpaperDim" min="0" max="70" value="10" />
+            </div>
+            <div class="range-row">
+              <span>Độ mờ (Blur): <strong id="lblBlurVal">0px</strong></span>
+              <input type="range" id="rngWallpaperBlur" min="0" max="24" value="0" />
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Options -->
+        <section class="tab-pane" data-pane="options">
+          <div class="ctrl-group">
+            <h3>Ẩn / Hiện thành phần (Tối giản)</h3>
+            <label class="switch-row">
+              <span>Thanh trạng thái trên cùng</span>
+              <input type="checkbox" id="chkShowStatusBar" checked />
+            </label>
+            <label class="switch-row">
+              <span>Biểu tượng ổ khóa</span>
+              <input type="checkbox" id="chkShowLockIcon" checked />
+            </label>
+            <label class="switch-row">
+              <span>Nút Đèn pin &amp; Camera</span>
+              <input type="checkbox" id="chkShowBottomActions" checked />
+            </label>
+            <label class="switch-row">
+              <span>Widget Thời tiết &amp; Pin</span>
+              <input type="checkbox" id="chkShowWidgets" />
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>Nhiệt độ</span>
+                <input type="text" id="inpWeatherTemp" value="26°" maxlength="8" />
+              </label>
+              <label class="field">
+                <span>Thành phố</span>
+                <input type="text" id="inpWeatherCity" value="TP.HCM" maxlength="16" />
+              </label>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <h3>Trạng thái &amp; Mật mã</h3>
             <label class="field">
               <span>Tên nhà mạng (iPhone)</span>
               <input type="text" id="inpCarrier" value="Viettel" maxlength="20" />
@@ -401,132 +421,9 @@
               <input type="text" id="inpPasscode" placeholder="VD: 123456" maxlength="6" inputmode="numeric" />
             </label>
           </div>
-        </section>
-
-        <!-- TAB 2: Wallpaper -->
-        <section class="tab-pane" data-pane="wallpaper">
-          <div class="ctrl-group">
-            <h3>Bộ sưu tập hình nền iOS mới</h3>
-            <div id="wallpaperGrid" class="wallpaper-grid"></div>
-          </div>
 
           <div class="ctrl-group">
-            <h3>Tự chọn hình nền riêng</h3>
-            <label class="upload-box">
-              <input type="file" id="inpWallpaperFile" accept="image/*" />
-              <span>Tải ảnh từ máy lên (JPG, PNG, WebP)</span>
-            </label>
-            <div class="url-row">
-              <input type="url" id="inpWallpaperUrl" placeholder="Hoặc dán link ảnh (https://...)" />
-              <button type="button" id="btnApplyWallpaperUrl" class="mini-btn">Áp dụng</button>
-            </div>
-          </div>
-
-          <div class="ctrl-group">
-            <h3>Hiệu ứng nền</h3>
-            <div class="range-row">
-              <span>Độ tối nền: <strong id="lblDimVal">10%</strong></span>
-              <input type="range" id="rngWallpaperDim" min="0" max="70" value="10" />
-            </div>
-            <div class="range-row">
-              <span>Độ mờ (Blur): <strong id="lblBlurVal">0px</strong></span>
-              <input type="range" id="rngWallpaperBlur" min="0" max="24" value="0" />
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 3: Clock Style & Widgets -->
-        <section class="tab-pane" data-pane="style">
-          <div class="ctrl-group">
-            <h3>Kiểu chữ đồng hồ iOS</h3>
-            <div id="fontGrid" class="font-grid">
-              <button type="button" class="font-chip active" data-font="sf">Mặc định</button>
-              <button type="button" class="font-chip" data-font="serif">Cổ điển</button>
-              <button type="button" class="font-chip" data-font="rounded">Bo tròn</button>
-              <button type="button" class="font-chip" data-font="modern">Hiện đại</button>
-              <button type="button" class="font-chip" data-font="geometric">Thanh lịch</button>
-            </div>
-            <div class="range-row">
-              <span>Độ dày chữ: <strong id="lblWeightVal">700</strong></span>
-              <input type="range" id="rngFontWeight" min="300" max="800" step="100" value="700" />
-            </div>
-            <label class="switch-row">
-              <span>Hiệu ứng kính mờ (Liquid Glass)</span>
-              <input type="checkbox" id="chkClockGlass" checked />
-            </label>
-            <div class="swatch-row" aria-label="Màu chữ đồng hồ">
-              <button type="button" class="swatch active" data-color="#ffffff" style="background:#ffffff"></button>
-              <button type="button" class="swatch" data-color="#e0f2fe" style="background:#e0f2fe"></button>
-              <button type="button" class="swatch" data-color="#fde68a" style="background:#fde68a"></button>
-              <button type="button" class="swatch" data-color="#fbcfe8" style="background:#fbcfe8"></button>
-              <button type="button" class="swatch" data-color="#c4b5fd" style="background:#c4b5fd"></button>
-              <button type="button" class="swatch" data-color="#bbf7d0" style="background:#bbf7d0"></button>
-              <input type="color" id="inpClockColor" value="#ffffff" title="Chọn màu bất kỳ" />
-            </div>
-          </div>
-
-          <div class="ctrl-group">
-            <h3>Widget màn hình khóa</h3>
-            <label class="switch-row">
-              <span>Hiện hàng Widget (Thời tiết, Pin, Lịch)</span>
-              <input type="checkbox" id="chkShowWidgets" checked />
-            </label>
-            <div class="grid-2">
-              <label class="field">
-                <span>Nhiệt độ</span>
-                <input type="text" id="inpWeatherTemp" value="26°" maxlength="8" />
-              </label>
-              <label class="field">
-                <span>Thành phố</span>
-                <input type="text" id="inpWeatherCity" value="TP.HCM" maxlength="16" />
-              </label>
-            </div>
-            <div class="grid-2">
-              <label class="field">
-                <span>Sự kiện lịch</span>
-                <input type="text" id="inpCalTitle" value="Họp dự án UI" maxlength="24" />
-              </label>
-              <label class="field">
-                <span>Giờ sự kiện</span>
-                <input type="text" id="inpCalSub" value="09:30 – 10:15" maxlength="18" />
-              </label>
-            </div>
-          </div>
-
-          <div class="ctrl-group">
-            <h3>Trình phát nhạc (Now Playing)</h3>
-            <label class="switch-row">
-              <span>Hiện trình phát nhạc</span>
-              <input type="checkbox" id="chkShowMusic" checked />
-            </label>
-            <div class="grid-2">
-              <label class="field">
-                <span>Tên bài hát</span>
-                <input type="text" id="inpMusicTitle" value="Nơi Này Có Anh" maxlength="32" />
-              </label>
-              <label class="field">
-                <span>Ca sĩ</span>
-                <input type="text" id="inpMusicArtist" value="Sơn Tùng M-TP" maxlength="28" />
-              </label>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 4: Notifications -->
-        <section class="tab-pane" data-pane="notify">
-          <div class="ctrl-group">
-            <h3>Thêm nhanh thông báo mẫu</h3>
-            <div class="preset-chips">
-              <button type="button" class="mini-chip" data-preset="zalo">+ Zalo</button>
-              <button type="button" class="mini-chip" data-preset="imessage">+ Tin nhắn</button>
-              <button type="button" class="mini-chip" data-preset="bank">+ Biến động số dư</button>
-              <button type="button" class="mini-chip" data-preset="missed">+ Cuộc gọi nhỡ</button>
-              <button type="button" class="mini-chip" data-preset="messenger">+ Messenger</button>
-            </div>
-          </div>
-
-          <div class="ctrl-group">
-            <h3>Tạo thông báo tùy ý</h3>
+            <h3>Thông báo tùy chọn (<span id="notifCountLabel">0</span>)</h3>
             <div class="grid-2">
               <label class="field">
                 <span>Ứng dụng</span>
@@ -557,10 +454,6 @@
               <button type="button" id="btnAddNotif" class="primary-btn">Thêm thông báo</button>
               <button type="button" id="btnClearNotifs" class="danger-btn">Xóa hết</button>
             </div>
-          </div>
-
-          <div class="ctrl-group">
-            <h3>Danh sách hiện tại (<span id="notifCountLabel">0</span>)</h3>
             <div id="notifManageList" class="notif-manage-list"></div>
           </div>
         </section>

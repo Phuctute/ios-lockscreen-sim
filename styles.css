@@ -281,7 +281,7 @@ body:not(.device-iphone) .lock-screen {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 15px 26px 4px;
+  padding: 6px 20px 2px;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -289,7 +289,7 @@ body:not(.device-iphone) .lock-screen {
 }
 
 body:not(.device-iphone) .status-bar {
-  padding: 10px 22px 4px;
+  padding: 5px 18px 2px;
   font-size: 12.5px;
 }
 
@@ -1055,7 +1055,7 @@ body.fullscreen-mode .hw-btn {
 }
 
 body.fullscreen-mode .status-bar {
-  padding-top: max(14px, env(safe-area-inset-top));
+  padding: max(6px, calc(env(safe-area-inset-top) * 0.28)) 20px 2px;
 }
 
 body.fullscreen-mode .ls-bottom {

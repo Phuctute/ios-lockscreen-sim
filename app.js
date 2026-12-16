@@ -1,8 +1,8 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v14";
+  var STORAGE_KEY = "ios_lockscreen_sim_v15";
 
   var FONT_MAP = {
-    tall: '"Oswald", -apple-system, sans-serif',
+    tall: '"Pathway Gothic One", "Oswald", -apple-system, sans-serif',
     sf: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
     serif: '"Playfair Display", Georgia, serif',
     rounded: '"Rubik", -apple-system, sans-serif',
@@ -228,21 +228,21 @@
 
     if (state.clockFont === "tall") {
       var s;
-      if (stretch <= 1.30) {
-        s = (stretch - 1) / 0.30;
+      if (stretch <= 1.25) {
+        s = (stretch - 1) / 0.25;
         fontFamily = '"Barlow", -apple-system, sans-serif';
-        sizeMult = 1.00 + s * (threeDig ? 0.22 : 0.16);
-        effectiveWeight = Math.round(Math.max(400, Math.min(700, userW + 170 - s * 70)) / 100) * 100;
-      } else if (stretch <= 1.60) {
-        s = (stretch - 1.30) / 0.30;
-        fontFamily = '"Barlow Semi Condensed", -apple-system, sans-serif';
-        sizeMult = (threeDig ? 1.38 : 1.24) + s * (threeDig ? 0.32 : 0.24);
-        effectiveWeight = Math.round(Math.max(400, Math.min(600, userW + 80 - s * 80)) / 100) * 100;
-      } else {
-        s = (stretch - 1.60) / 0.70;
+        sizeMult = 1.00 + s * (threeDig ? 0.14 : 0.10);
+        effectiveWeight = Math.round(Math.max(500, Math.min(700, userW + 170 - s * 70)) / 100) * 100;
+      } else if (stretch <= 1.65) {
+        s = (stretch - 1.25) / 0.40;
         fontFamily = '"Oswald", -apple-system, sans-serif';
-        sizeMult = (threeDig ? 2.02 : 1.62) + s * (threeDig ? 0.42 : 0.24);
-        effectiveWeight = Math.round(Math.max(200, Math.min(700, userW - 50 - s * 100)));
+        sizeMult = (threeDig ? 1.48 : 1.32) + s * (threeDig ? 0.36 : 0.26);
+        effectiveWeight = Math.round(Math.max(300, Math.min(600, userW + 40 - s * 80)));
+      } else {
+        s = (stretch - 1.65) / 0.65;
+        fontFamily = '"Pathway Gothic One", "Oswald", -apple-system, sans-serif';
+        sizeMult = (threeDig ? 2.10 : 1.78) + s * (threeDig ? 0.45 : 0.42);
+        effectiveWeight = 400;
       }
     }
 
@@ -267,6 +267,25 @@
       var val = parseFloat(btn.getAttribute("data-stretch"));
       btn.classList.toggle("active", Math.abs(val - stretch) < 0.04);
     });
+
+    fitClockToContainer();
+  }
+
+  function fitClockToContainer() {
+    var root = document.documentElement;
+    var lockEl = $("lockScreen");
+    var topLayer = document.querySelector("#timeDisplay .clock-top");
+    if (!lockEl || !topLayer) return;
+
+    root.style.setProperty("--clock-fit", "1");
+    var lockW = lockEl.clientWidth;
+    var contentW = topLayer.scrollWidth;
+    if (lockW > 0 && contentW > 0) {
+      var maxW = lockW * 0.80;
+      if (contentW > maxW) {
+        root.style.setProperty("--clock-fit", (maxW / contentW).toFixed(3));
+      }
+    }
   }
 
   function renderLockIcon() {
@@ -551,9 +570,15 @@
   }
 
   function bindEvents() {
-    window.addEventListener("resize", updateScale);
+    window.addEventListener("resize", function () {
+      updateScale();
+      fitClockToContainer();
+    });
     window.addEventListener("orientationchange", function () {
-      setTimeout(updateScale, 120);
+      setTimeout(function () {
+        updateScale();
+        fitClockToContainer();
+      }, 120);
     });
 
     function closePanelDrawer() {
@@ -1051,6 +1076,9 @@
 
   bindEvents();
   renderAll();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitClockToContainer);
+  }
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     navigator.serviceWorker.register("./sw.js").catch(function () {});

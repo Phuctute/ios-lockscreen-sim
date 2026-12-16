@@ -12,6 +12,8 @@
   --clock-size-mult: 1.93;
   --clock-vf: "wght" 500, "wdth" 38, "opsz" 144;
   --clock-tracking: 0.004em;
+  --clock-colon-dot: 0.052em;
+  --clock-colon-gap: 0.17em;
   --clock-fit: 1;
   --clock-y: 0px;
   --ls-scale: 1;
@@ -453,6 +455,7 @@ body.device-ipad-landscape .ls-main {
 
 .ls-header {
   width: 100%;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -497,7 +500,7 @@ body:not(.device-iphone) .ls-date {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: auto;
+  width: min(88%, 540px);
   max-width: 94%;
   font-family: var(--clock-font);
   font-weight: var(--clock-weight);
@@ -506,9 +509,9 @@ body:not(.device-iphone) .ls-date {
   font-size: calc(102px * var(--clock-size-mult) * var(--clock-fit));
   line-height: 0.94;
   letter-spacing: var(--clock-tracking);
-  margin-top: 6px;
+  margin-top: 4px;
   margin-bottom: 4px;
-  padding: 6px 16px;
+  padding: 8px 12px;
   border-radius: 22px;
   border: 1.5px solid transparent;
   -webkit-user-select: none;
@@ -522,37 +525,29 @@ body:not(.fullscreen-mode) .ls-time {
 }
 
 body:not(.fullscreen-mode) .ls-time.is-editing {
-  border-color: rgba(255, 255, 255, 0.52);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.66);
+  background: rgba(255, 255, 255, 0.035);
   cursor: ns-resize;
 }
 
 .clock-resize-handle {
   position: absolute;
-  right: -5px;
-  bottom: -5px;
+  right: -3px;
+  bottom: -3px;
   width: 28px;
   height: 28px;
   border: none;
   background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
   cursor: nwse-resize;
   touch-action: none;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.18s ease, transform 0.15s ease;
-}
-
-.clock-resize-handle::after {
-  content: "";
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 18px;
-  height: 18px;
-  border-right: 4px solid rgba(255, 255, 255, 0.95);
-  border-bottom: 4px solid rgba(255, 255, 255, 0.95);
-  border-radius: 0 0 13px 0;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
 }
 
 body:not(.fullscreen-mode) .ls-time.is-editing .clock-resize-handle {
@@ -595,9 +590,13 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
   white-space: nowrap;
 }
 
+.ls-time:not(.clock-wide) .clock-layer {
+  margin: -0.06em 0 -0.11em;
+}
+
 .clock-part {
   display: inline-block;
-  padding: 0.03em 0.005em;
+  padding: 0 0.005em;
 }
 
 .clock-colon {
@@ -605,33 +604,37 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.15em;
-  margin: 0 0.03em;
+  gap: var(--clock-colon-gap);
+  margin: 0 0.015em;
+}
+
+.ls-time:not(.clock-wide) .clock-colon {
+  padding-bottom: 0.08em;
 }
 
 .clock-colon i {
   display: block;
-  width: clamp(10px, 0.046em, 15px);
-  height: clamp(10px, 0.046em, 15px);
+  width: var(--clock-colon-dot);
+  height: var(--clock-colon-dot);
   border-radius: 50%;
   background: currentColor;
 }
 
 .ls-time.clock-glass .clock-glow {
   mix-blend-mode: soft-light;
-  color: rgba(255, 255, 255, 0.48);
+  color: rgba(255, 255, 255, 0.34);
 }
 
 .ls-time.clock-glass .clock-top {
-  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.14));
+  filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.12));
 }
 
 .ls-time.clock-glass .clock-top .clock-part {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.74) 0%,
-    rgba(255, 255, 255, 0.50) 52%,
-    rgba(255, 255, 255, 0.64) 100%
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.34) 48%,
+    rgba(255, 255, 255, 0.48) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -639,22 +642,22 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 }
 
 .ls-time.clock-glass .clock-top .clock-colon i {
-  background: rgba(255, 255, 255, 0.58);
+  background: rgba(255, 255, 255, 0.46);
 }
 
 .ls-time.clock-glass.clock-tinted .clock-top .clock-part {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--clock-color) 76%, transparent) 0%,
-    color-mix(in srgb, var(--clock-color) 52%, transparent) 55%,
-    color-mix(in srgb, var(--clock-color) 66%, transparent) 100%
+    color-mix(in srgb, var(--clock-color) 62%, transparent) 0%,
+    color-mix(in srgb, var(--clock-color) 38%, transparent) 48%,
+    color-mix(in srgb, var(--clock-color) 52%, transparent) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
 }
 
 .ls-time.clock-glass.clock-tinted .clock-top .clock-colon i {
-  background: color-mix(in srgb, var(--clock-color) 62%, transparent);
+  background: color-mix(in srgb, var(--clock-color) 50%, transparent);
 }
 
 .ls-time:not(.clock-glass) .clock-glow {

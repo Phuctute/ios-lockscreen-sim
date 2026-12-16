@@ -1,5 +1,5 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v16";
+  var STORAGE_KEY = "ios_lockscreen_sim_v17";
 
   var FONT_MAP = {
     tall: '"Roboto Flex", -apple-system, sans-serif',
@@ -228,14 +228,18 @@
 
     var clockVf = "normal";
     var tracking = "-0.02em";
+    var colonDot = "0.085em";
+    var colonGap = "0.14em";
     if (state.clockFont === "tall") {
       var t = (stretch - 1) / 1.3;
       fontFamily = FONT_MAP.tall;
-      sizeMult = 1.00 + t * (threeDig ? 1.55 : 1.35);
-      var wdth = Math.round(Math.max(25, Math.min(100, 100 / Math.pow(sizeMult, threeDig ? 1.25 : 1.48))));
-      effectiveWeight = Math.round(Math.max(200, Math.min(900, userW + 150 - t * 140)));
+      sizeMult = 1.00 + t * (threeDig ? 4.15 : 3.10);
+      var wdth = Math.round(Math.max(25, Math.min(100, 100 / Math.pow(sizeMult, threeDig ? 0.85 : 1.15))));
+      effectiveWeight = Math.round(Math.max(200, Math.min(900, userW + 140 - t * 230)));
       clockVf = '"wght" ' + effectiveWeight + ', "wdth" ' + wdth + ', "opsz" 144';
-      tracking = (-0.015 + t * 0.027).toFixed(4) + "em";
+      tracking = (-0.018 - t * 0.006).toFixed(4) + "em";
+      colonDot = (0.092 - t * 0.049).toFixed(4) + "em";
+      colonGap = (0.13 + t * 0.055).toFixed(4) + "em";
     }
 
     var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
@@ -246,6 +250,8 @@
     root.style.setProperty("--clock-weight", String(effectiveWeight));
     root.style.setProperty("--clock-vf", clockVf);
     root.style.setProperty("--clock-tracking", tracking);
+    root.style.setProperty("--clock-colon-dot", colonDot);
+    root.style.setProperty("--clock-colon-gap", colonGap);
     root.style.setProperty("--clock-color", color);
     root.style.setProperty("--clock-size-mult", sizeMult.toFixed(3));
     root.style.setProperty("--clock-y", offsetY + "px");
@@ -268,6 +274,7 @@
   function fitClockToContainer() {
     var root = document.documentElement;
     var lockEl = $("lockScreen");
+    var timeEl = $("timeDisplay");
     var topLayer = document.querySelector("#timeDisplay .clock-top");
     if (!lockEl || !topLayer) return;
 
@@ -275,7 +282,7 @@
     var lockW = lockEl.clientWidth;
     var contentW = topLayer.scrollWidth;
     if (lockW > 0 && contentW > 0) {
-      var maxW = lockW * 0.80;
+      var maxW = timeEl && timeEl.clientWidth > 40 ? Math.min(lockW * 0.82, timeEl.clientWidth - 24) : lockW * 0.80;
       if (contentW > maxW) {
         root.style.setProperty("--clock-fit", (maxW / contentW).toFixed(3));
       }

@@ -6,10 +6,13 @@
   --text-ui: #f1f5f9;
   --text-muted: #94a3b8;
   --accent: #3b82f6;
-  --clock-font: "Antonio", -apple-system, sans-serif;
-  --clock-weight: 300;
+  --clock-font: "Roboto Flex", -apple-system, sans-serif;
+  --clock-weight: 400;
   --clock-color: #ffffff;
-  --clock-stretch: 1.28;
+  --clock-wdth: 58;
+  --clock-ytuc: 743;
+  --clock-size-mult: 1.9;
+  --clock-y: 0px;
   --ls-scale: 1;
 }
 
@@ -454,6 +457,8 @@ body.device-ipad-landscape .ls-main {
   align-items: center;
   text-align: center;
   margin-top: 10px;
+  transform: translateY(var(--clock-y));
+  transition: transform 0.12s ease-out;
 }
 
 .lock-icon-btn {
@@ -492,20 +497,97 @@ body:not(.device-iphone) .ls-date {
   display: inline-grid;
   place-items: center;
   width: auto;
-  max-width: 92%;
+  max-width: 94%;
   font-family: var(--clock-font);
   font-weight: var(--clock-weight);
+  font-variation-settings:
+    "wght" var(--clock-weight),
+    "wdth" var(--clock-wdth),
+    "opsz" 144,
+    "YTUC" var(--clock-ytuc);
   color: var(--clock-color);
-  font-size: 176px;
-  line-height: 1.08;
-  letter-spacing: 0.01em;
-  margin-top: calc((var(--clock-stretch) - 1) * 0.32em);
-  margin-bottom: calc((var(--clock-stretch) - 1) * 0.36em);
+  font-size: calc(96px * var(--clock-size-mult));
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 22px;
+  border: 1.5px solid transparent;
   font-variant-numeric: tabular-nums;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: none;
-  transition: transform 0.25s ease, opacity 0.2s ease;
+  transition: transform 0.22s ease, opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+body:not(.fullscreen-mode) .ls-time {
+  cursor: pointer;
+}
+
+body:not(.fullscreen-mode) .ls-time.is-editing {
+  border-color: rgba(255, 255, 255, 0.52);
+  background: rgba(255, 255, 255, 0.06);
+  cursor: ns-resize;
+}
+
+.clock-resize-handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.15s ease;
+}
+
+.clock-resize-handle::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 18px;
+  height: 18px;
+  border-right: 4px solid rgba(255, 255, 255, 0.95);
+  border-bottom: 4px solid rgba(255, 255, 255, 0.95);
+  border-radius: 0 0 13px 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+body:not(.fullscreen-mode) .ls-time.is-editing .clock-resize-handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
+  display: none;
+}
+
+.clock-drag-badge {
+  position: absolute;
+  top: -12px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 18, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.ls-time.is-dragging .clock-drag-badge {
+  opacity: 1;
 }
 
 .clock-layer {
@@ -518,9 +600,7 @@ body:not(.device-iphone) .ls-date {
 
 .clock-part {
   display: inline-block;
-  padding: 0.05em 0.02em;
-  transform-origin: center center;
-  transform: scaleY(var(--clock-stretch));
+  padding: 0.04em 0.015em;
 }
 
 .clock-colon {
@@ -528,14 +608,14 @@ body:not(.device-iphone) .ls-date {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.28em;
-  margin: 0 0.04em;
+  gap: 0.22em;
+  margin: 0 0.03em;
 }
 
 .clock-colon i {
   display: block;
-  width: 0.095em;
-  height: 0.095em;
+  width: 0.075em;
+  height: 0.075em;
   border-radius: 50%;
   background: currentColor;
 }
@@ -552,19 +632,19 @@ body:not(.device-iphone) .ls-date {
 .ls-time.clock-glass .clock-top .clock-part {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.36) 0%,
-    rgba(255, 255, 255, 0.14) 48%,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.15) 48%,
     rgba(255, 255, 255, 0.12) 66%,
-    rgba(255, 255, 255, 0.32) 100%
+    rgba(255, 255, 255, 0.34) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.62);
+  -webkit-text-stroke: 0.9px rgba(255, 255, 255, 0.62);
 }
 
 .ls-time.clock-glass .clock-top .clock-colon i {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.26);
   border: 1px solid rgba(255, 255, 255, 0.62);
 }
 
@@ -577,7 +657,7 @@ body:not(.device-iphone) .ls-date {
   );
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--clock-color) 72%, #fff);
+  -webkit-text-stroke: 0.9px color-mix(in srgb, var(--clock-color) 72%, #fff);
 }
 
 .ls-time.clock-glass.clock-tinted .clock-top .clock-colon i {
@@ -595,7 +675,8 @@ body:not(.device-iphone) .ls-date {
 }
 
 .ls-time.clock-wide {
-  font-size: 102px;
+  font-size: 98px;
+  font-variation-settings: normal;
 }
 
 body.fullscreen-mode .ls-time {
@@ -607,10 +688,10 @@ body.fullscreen-mode .ls-time.holding {
   opacity: 0.72;
 }
 
-body.device-ipad-portrait .ls-time { font-size: 225px; }
-body.device-ipad-landscape .ls-time { font-size: 205px; }
-body.device-ipad-portrait .ls-time.clock-wide { font-size: 136px; }
-body.device-ipad-landscape .ls-time.clock-wide { font-size: 122px; }
+body.device-ipad-portrait .ls-time { font-size: calc(124px * var(--clock-size-mult)); }
+body.device-ipad-landscape .ls-time { font-size: calc(112px * var(--clock-size-mult)); }
+body.device-ipad-portrait .ls-time.clock-wide { font-size: 132px; }
+body.device-ipad-landscape .ls-time.clock-wide { font-size: 118px; }
 
 /* Widgets Row */
 .widgets-row {
@@ -1063,11 +1144,11 @@ body.fullscreen-mode .ls-bottom {
 }
 
 body.fullscreen-mode .ls-time {
-  font-size: clamp(148px, min(44vw, 29dvh), 255px);
+  font-size: calc(clamp(82px, min(23vw, 15.5dvh), 132px) * var(--clock-size-mult));
 }
 
 body.fullscreen-mode .ls-time.clock-wide {
-  font-size: clamp(86px, min(26vw, 17dvh), 152px);
+  font-size: clamp(82px, min(24vw, 16dvh), 144px);
 }
 
 body.fullscreen-mode .ls-date {
@@ -1257,6 +1338,12 @@ body.panel-hidden .control-panel {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+}
+
+.ctrl-hint {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
 }
 
 .ctrl-group h3 {

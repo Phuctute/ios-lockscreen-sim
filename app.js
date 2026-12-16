@@ -1,8 +1,8 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v6";
+  var STORAGE_KEY = "ios_lockscreen_sim_v9";
 
   var FONT_MAP = {
-    tall: '"Antonio", -apple-system, sans-serif',
+    tall: '"Roboto Flex", -apple-system, sans-serif',
     sf: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
     serif: '"Playfair Display", Georgia, serif',
     rounded: '"Rubik", -apple-system, sans-serif',
@@ -40,8 +40,9 @@
     wallpaperDim: 0,
     wallpaperBlur: 0,
     clockFont: "tall",
-    clockStretch: 1.28,
-    clockWeight: 300,
+    clockStretch: 1.65,
+    clockOffsetY: 0,
+    clockWeight: 400,
     clockColor: "#ffffff",
     clockGlass: true,
     showStatusBar: true,
@@ -217,18 +218,29 @@
 
   function renderClockStyle() {
     var root = document.documentElement;
-    var stretch = Number(state.clockStretch) || 1.28;
+    var stretch = Math.max(1, Math.min(2, Number(state.clockStretch) || 1.65));
+    var t = stretch - 1;
+    var wdth = Math.round(104 - t * 70);
+    var ytuc = Math.round(712 + t * 48);
+    var sizeMult = 1 + t * 1.38;
+    var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
+
     root.style.setProperty("--clock-font", FONT_MAP[state.clockFont] || FONT_MAP.tall);
-    root.style.setProperty("--clock-weight", String(state.clockWeight || 300));
+    root.style.setProperty("--clock-weight", String(state.clockWeight || 400));
     root.style.setProperty("--clock-color", color);
-    root.style.setProperty("--clock-stretch", stretch.toFixed(2));
+    root.style.setProperty("--clock-wdth", String(wdth));
+    root.style.setProperty("--clock-ytuc", String(ytuc));
+    root.style.setProperty("--clock-size-mult", sizeMult.toFixed(3));
+    root.style.setProperty("--clock-y", offsetY + "px");
+
     timeEl.classList.toggle("clock-glass", Boolean(state.clockGlass));
     timeEl.classList.toggle("clock-wide", state.clockFont !== "tall");
     timeEl.classList.toggle("clock-tinted", color.toLowerCase() !== "#ffffff");
-    $("lblWeightVal").textContent = String(state.clockWeight || 300);
+    $("lblWeightVal").textContent = String(state.clockWeight || 400);
     $("lblStretchVal").textContent = stretch.toFixed(2) + "x";
+    $("lblOffsetYVal").textContent = offsetY + "px";
 
     document.querySelectorAll("[data-stretch]").forEach(function (btn) {
       var val = parseFloat(btn.getAttribute("data-stretch"));
@@ -381,8 +393,9 @@
     }
     $("chk24h").checked = Boolean(state.use24h);
     $("selLanguage").value = state.language;
-    $("rngClockStretch").value = String(state.clockStretch || 1.28);
-    $("rngFontWeight").value = String(state.clockWeight || 300);
+    $("rngClockStretch").value = String(state.clockStretch || 1.65);
+    $("rngClockOffsetY").value = String(state.clockOffsetY || 0);
+    $("rngFontWeight").value = String(state.clockWeight || 400);
     $("chkClockGlass").checked = Boolean(state.clockGlass);
     $("inpClockColor").value = state.clockColor || "#ffffff";
     $("rngWallpaperDim").value = String(state.wallpaperDim);
@@ -479,6 +492,7 @@
 
   function enterFullscreenMode() {
     state.fullscreen = true;
+    $("timeDisplay").classList.remove("is-editing", "is-dragging");
     var rootEl = document.documentElement;
     try {
       if (rootEl.requestFullscreen) {
@@ -590,20 +604,105 @@
     document.addEventListener("fullscreenchange", onNativeFullscreenChange);
     document.addEventListener("webkitfullscreenchange", onNativeFullscreenChange);
 
-    // Hold clock in fullscreen to shrink back
+    // Hold clock in fullscreen to shrink back; in normal mode tap to edit, drag handle to stretch, drag body to move
     var timeDisplayEl = $("timeDisplay");
+    var resizeHandleEl = $("clockResizeHandle");
+    var dragBadgeEl = $("clockDragBadge");
+    var dragMode = null;
+    var dragStartY = 0;
+    var dragOriginVal = 0;
+    var dragMoved = false;
+
+    resizeHandleEl.addEventListener("pointerdown", function (e) {
+      if (state.fullscreen || e.button > 0) return;
+      e.stopPropagation();
+      dragMode = "stretch";
+      dragStartY = e.clientY;
+      dragOriginVal = Number(state.clockStretch) || 1.65;
+      dragMoved = true;
+      timeDisplayEl.classList.add("is-editing", "is-dragging");
+      if (resizeHandleEl.setPointerCapture) resizeHandleEl.setPointerCapture(e.pointerId);
+    });
+
+    resizeHandleEl.addEventListener("pointermove", function (e) {
+      if (dragMode !== "stretch") return;
+      var dy = e.clientY - dragStartY;
+      var next = Math.max(1, Math.min(2, dragOriginVal + dy / 150));
+      state.clockStretch = Number(next.toFixed(2));
+      $("rngClockStretch").value = String(state.clockStretch);
+      dragBadgeEl.textContent = state.clockStretch.toFixed(2) + "x";
+      renderClockStyle();
+    });
+
+    function endClockDrag() {
+      if (!dragMode) return;
+      dragMode = null;
+      timeDisplayEl.classList.remove("is-dragging");
+      saveState();
+    }
+    resizeHandleEl.addEventListener("pointerup", endClockDrag);
+    resizeHandleEl.addEventListener("pointercancel", endClockDrag);
+
     timeDisplayEl.addEventListener("pointerdown", function (e) {
-      if (!state.fullscreen || e.button > 0) return;
-      clearClockHold();
-      timeDisplayEl.classList.add("holding");
-      clockHoldTimer = setTimeout(function () {
+      if (e.button > 0) return;
+      if (state.fullscreen) {
         clearClockHold();
-        exitFullscreenMode();
-      }, 650);
+        timeDisplayEl.classList.add("holding");
+        clockHoldTimer = setTimeout(function () {
+          clearClockHold();
+          exitFullscreenMode();
+        }, 650);
+        return;
+      }
+      if (e.target === resizeHandleEl) return;
+      dragStartY = e.clientY;
+      dragOriginVal = Number(state.clockOffsetY) || 0;
+      dragMoved = false;
+      if (timeDisplayEl.classList.contains("is-editing")) {
+        dragMode = "move";
+        if (timeDisplayEl.setPointerCapture) timeDisplayEl.setPointerCapture(e.pointerId);
+      }
     });
-    ["pointerup", "pointerleave", "pointercancel"].forEach(function (evt) {
-      timeDisplayEl.addEventListener(evt, clearClockHold);
+
+    timeDisplayEl.addEventListener("pointermove", function (e) {
+      if (dragMode !== "move") return;
+      var dy = e.clientY - dragStartY;
+      if (Math.abs(dy) > 5) {
+        dragMoved = true;
+        timeDisplayEl.classList.add("is-dragging");
+      }
+      if (!dragMoved) return;
+      var nextY = Math.round(Math.max(-20, Math.min(120, dragOriginVal + dy)));
+      state.clockOffsetY = nextY;
+      $("rngClockOffsetY").value = String(nextY);
+      dragBadgeEl.textContent = (nextY >= 0 ? "+" : "") + nextY + "px";
+      renderClockStyle();
     });
+
+    timeDisplayEl.addEventListener("pointerup", function (e) {
+      clearClockHold();
+      if (state.fullscreen || e.target === resizeHandleEl) return;
+      if (dragMode === "move" && dragMoved) {
+        endClockDrag();
+        return;
+      }
+      dragMode = null;
+      timeDisplayEl.classList.toggle("is-editing");
+    });
+
+    ["pointerleave", "pointercancel"].forEach(function (evt) {
+      timeDisplayEl.addEventListener(evt, function () {
+        clearClockHold();
+        if (dragMode === "move") endClockDrag();
+      });
+    });
+
+    lockScreenEl.addEventListener("pointerdown", function (e) {
+      if (!timeDisplayEl.contains(e.target)) {
+        timeDisplayEl.classList.remove("is-editing");
+      }
+    });
+
     timeDisplayEl.addEventListener("contextmenu", function (e) {
       if (state.fullscreen) e.preventDefault();
     });
@@ -796,7 +895,7 @@
         state.customWallpaperUrl = "";
       }
       var tints = ["#ffffff", "#e0f2fe", "#fde68a", "#fbcfe8", "#c4b5fd"];
-      var stretches = [1.12, 1.22, 1.32, 1.45];
+      var stretches = [1.35, 1.55, 1.72, 1.92];
       state.clockColor = tints[Math.floor(Math.random() * tints.length)];
       state.clockStretch = stretches[Math.floor(Math.random() * stretches.length)];
       saveState();
@@ -840,7 +939,7 @@
     // Clock style & stretch
     document.querySelectorAll("[data-stretch]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.22;
+        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.65;
         $("rngClockStretch").value = String(state.clockStretch);
         saveState();
         renderClockStyle();
@@ -849,6 +948,12 @@
 
     $("rngClockStretch").addEventListener("input", function () {
       state.clockStretch = parseFloat(this.value) || 1;
+      saveState();
+      renderClockStyle();
+    });
+
+    $("rngClockOffsetY").addEventListener("input", function () {
+      state.clockOffsetY = Number(this.value) || 0;
       saveState();
       renderClockStyle();
     });

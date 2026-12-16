@@ -1,8 +1,8 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v13";
+  var STORAGE_KEY = "ios_lockscreen_sim_v14";
 
   var FONT_MAP = {
-    tall: '"Big Shoulders Display", -apple-system, sans-serif',
+    tall: '"Oswald", -apple-system, sans-serif',
     sf: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
     serif: '"Playfair Display", Georgia, serif',
     rounded: '"Rubik", -apple-system, sans-serif',
@@ -224,29 +224,25 @@
     var userW = Number(state.clockWeight) || 450;
     var fontFamily = FONT_MAP[state.clockFont] || FONT_MAP.tall;
     var effectiveWeight = userW;
-    var wdth = 100;
     var sizeMult = 1;
 
     if (state.clockFont === "tall") {
       var s;
       if (stretch <= 1.30) {
         s = (stretch - 1) / 0.30;
-        fontFamily = '"Archivo", -apple-system, sans-serif';
-        wdth = Math.round(108 - s * 45.5);
-        sizeMult = 1.04 + s * (threeDig ? 0.56 : 0.44);
-        effectiveWeight = Math.round(Math.max(300, Math.min(800, userW + 190 - s * 80)));
-      } else if (stretch <= 1.65) {
-        s = (stretch - 1.30) / 0.35;
-        fontFamily = '"Big Shoulders Text", -apple-system, sans-serif';
-        wdth = 100;
-        sizeMult = (threeDig ? 2.05 : 1.85) + s * (threeDig ? 0.72 : 0.58);
-        effectiveWeight = Math.round(Math.max(250, Math.min(750, userW + 60 - s * 60)));
+        fontFamily = '"Barlow", -apple-system, sans-serif';
+        sizeMult = 1.00 + s * (threeDig ? 0.22 : 0.16);
+        effectiveWeight = Math.round(Math.max(400, Math.min(700, userW + 170 - s * 70)) / 100) * 100;
+      } else if (stretch <= 1.60) {
+        s = (stretch - 1.30) / 0.30;
+        fontFamily = '"Barlow Semi Condensed", -apple-system, sans-serif';
+        sizeMult = (threeDig ? 1.38 : 1.24) + s * (threeDig ? 0.32 : 0.24);
+        effectiveWeight = Math.round(Math.max(400, Math.min(600, userW + 80 - s * 80)) / 100) * 100;
       } else {
-        s = (stretch - 1.65) / 0.65;
-        fontFamily = '"Big Shoulders Display", -apple-system, sans-serif';
-        wdth = 100;
-        sizeMult = (threeDig ? 2.75 : 2.18) + s * (threeDig ? 0.62 : 0.34);
-        effectiveWeight = Math.round(Math.max(200, Math.min(700, userW + 10 - s * 70)));
+        s = (stretch - 1.60) / 0.70;
+        fontFamily = '"Oswald", -apple-system, sans-serif';
+        sizeMult = (threeDig ? 2.02 : 1.62) + s * (threeDig ? 0.42 : 0.24);
+        effectiveWeight = Math.round(Math.max(200, Math.min(700, userW - 50 - s * 100)));
       }
     }
 
@@ -257,7 +253,6 @@
     root.style.setProperty("--clock-font", fontFamily);
     root.style.setProperty("--clock-weight", String(effectiveWeight));
     root.style.setProperty("--clock-color", color);
-    root.style.setProperty("--clock-wdth", String(wdth));
     root.style.setProperty("--clock-size-mult", sizeMult.toFixed(3));
     root.style.setProperty("--clock-y", offsetY + "px");
 

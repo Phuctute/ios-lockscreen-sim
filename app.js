@@ -703,6 +703,16 @@
 
     $("btnFullscreen").addEventListener("click", enterFullscreenMode);
 
+    $("btnYoutubeFullscreen").addEventListener("click", function () {
+      if (window.LockScreenVideoFS) {
+        window.LockScreenVideoFS.open(state, {
+          dateStr: $("dateDisplay").textContent,
+          hStr: curHStr,
+          mStr: curMStr
+        });
+      }
+    });
+
     function onNativeFullscreenChange() {
       var isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       if (!isNativeFs && state.fullscreen) {

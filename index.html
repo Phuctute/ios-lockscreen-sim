@@ -13,12 +13,12 @@
   <title>iOS &amp; iPadOS Lock Screen Simulator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="ios26-clock.woff2?v=32" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="ios26-clock.woff2?v=33" as="font" type="font/woff2" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@500;700&family=Rubik:wght@400;600&family=Space+Grotesk:wght@400;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=32" />
+  <link rel="stylesheet" href="styles.css?v=33" />
 </head>
 <body class="device-iphone">
   <div id="appShell" class="app-shell">
@@ -46,6 +46,13 @@
               <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
             </svg>
             <span>Phóng to</span>
+          </button>
+          <button type="button" id="btnYoutubeFullscreen" class="bar-btn bar-btn-accent" title="Phóng to kiểu YouTube (ẩn 100% thanh giờ &amp; pin gốc trên iPad/iPhone)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="16" rx="3" />
+              <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Full Ẩn Pin</span>
           </button>
           <button type="button" id="btnTogglePanel" class="bar-btn" title="Ẩn/Hiện bảng tùy chỉnh">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
@@ -483,7 +490,25 @@
     </aside>
   </div>
 
-  <script src="wallpapers.js?v=32"></script>
-  <script src="app.js?v=32"></script>
+  <!-- Native Video Fullscreen Modal (YouTube-style hide iPadOS/iOS status bar) -->
+  <div id="ytFsModal" class="yt-fs-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ytFsTitle">
+    <div class="yt-fs-card">
+      <div class="yt-fs-head">
+        <strong id="ytFsTitle">Toàn màn hình kiểu YouTube</strong>
+        <button type="button" id="btnYtFsClose" class="yt-fs-close" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="yt-fs-preview-wrap">
+        <canvas id="ytFsPreview"></canvas>
+        <video id="ytFsVideo" playsinline muted loop preload="auto"></video>
+      </div>
+      <p id="ytFsStatus" class="yt-fs-status">Đang chuẩn bị...</p>
+      <button type="button" id="btnYtFsLaunch" class="primary-btn yt-fs-launch" disabled>Mở toàn màn hình (Ẩn giờ &amp; pin gốc)</button>
+    </div>
+  </div>
+
+  <script src="wallpapers.js?v=33"></script>
+  <script src="ios26-clock-paths.js?v=33"></script>
+  <script src="video-fullscreen.js?v=33"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v9";
+  var STORAGE_KEY = "ios_lockscreen_sim_v10";
 
   var FONT_MAP = {
     tall: '"Roboto Flex", -apple-system, sans-serif',
@@ -40,9 +40,9 @@
     wallpaperDim: 0,
     wallpaperBlur: 0,
     clockFont: "tall",
-    clockStretch: 1.65,
+    clockStretch: 1.8,
     clockOffsetY: 0,
-    clockWeight: 400,
+    clockWeight: 500,
     clockColor: "#ffffff",
     clockGlass: true,
     showStatusBar: true,
@@ -218,27 +218,27 @@
 
   function renderClockStyle() {
     var root = document.documentElement;
-    var stretch = Math.max(1, Math.min(2, Number(state.clockStretch) || 1.65));
-    var t = stretch - 1;
-    var wdth = Math.round(104 - t * 70);
-    var ytuc = Math.round(712 + t * 48);
-    var sizeMult = 1 + t * 1.38;
+    var stretch = Math.max(1, Math.min(2.3, Number(state.clockStretch) || 1.8));
+    var t = (stretch - 1) / 1.3;
+    var wdth = Math.round(100 - t * 48);
+    var scaleY = 1 + t * 1.02;
+    var sizeMult = 1 + t * 0.72;
     var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
 
     root.style.setProperty("--clock-font", FONT_MAP[state.clockFont] || FONT_MAP.tall);
-    root.style.setProperty("--clock-weight", String(state.clockWeight || 400));
+    root.style.setProperty("--clock-weight", String(state.clockWeight || 500));
     root.style.setProperty("--clock-color", color);
     root.style.setProperty("--clock-wdth", String(wdth));
-    root.style.setProperty("--clock-ytuc", String(ytuc));
+    root.style.setProperty("--clock-scaley", scaleY.toFixed(3));
     root.style.setProperty("--clock-size-mult", sizeMult.toFixed(3));
     root.style.setProperty("--clock-y", offsetY + "px");
 
     timeEl.classList.toggle("clock-glass", Boolean(state.clockGlass));
     timeEl.classList.toggle("clock-wide", state.clockFont !== "tall");
     timeEl.classList.toggle("clock-tinted", color.toLowerCase() !== "#ffffff");
-    $("lblWeightVal").textContent = String(state.clockWeight || 400);
+    $("lblWeightVal").textContent = String(state.clockWeight || 500);
     $("lblStretchVal").textContent = stretch.toFixed(2) + "x";
     $("lblOffsetYVal").textContent = offsetY + "px";
 
@@ -393,9 +393,9 @@
     }
     $("chk24h").checked = Boolean(state.use24h);
     $("selLanguage").value = state.language;
-    $("rngClockStretch").value = String(state.clockStretch || 1.65);
+    $("rngClockStretch").value = String(state.clockStretch || 1.8);
     $("rngClockOffsetY").value = String(state.clockOffsetY || 0);
-    $("rngFontWeight").value = String(state.clockWeight || 400);
+    $("rngFontWeight").value = String(state.clockWeight || 500);
     $("chkClockGlass").checked = Boolean(state.clockGlass);
     $("inpClockColor").value = state.clockColor || "#ffffff";
     $("rngWallpaperDim").value = String(state.wallpaperDim);
@@ -618,7 +618,7 @@
       e.stopPropagation();
       dragMode = "stretch";
       dragStartY = e.clientY;
-      dragOriginVal = Number(state.clockStretch) || 1.65;
+      dragOriginVal = Number(state.clockStretch) || 1.8;
       dragMoved = true;
       timeDisplayEl.classList.add("is-editing", "is-dragging");
       if (resizeHandleEl.setPointerCapture) resizeHandleEl.setPointerCapture(e.pointerId);
@@ -627,7 +627,7 @@
     resizeHandleEl.addEventListener("pointermove", function (e) {
       if (dragMode !== "stretch") return;
       var dy = e.clientY - dragStartY;
-      var next = Math.max(1, Math.min(2, dragOriginVal + dy / 150));
+      var next = Math.max(1, Math.min(2.3, dragOriginVal + dy / 120));
       state.clockStretch = Number(next.toFixed(2));
       $("rngClockStretch").value = String(state.clockStretch);
       dragBadgeEl.textContent = state.clockStretch.toFixed(2) + "x";
@@ -895,7 +895,7 @@
         state.customWallpaperUrl = "";
       }
       var tints = ["#ffffff", "#e0f2fe", "#fde68a", "#fbcfe8", "#c4b5fd"];
-      var stretches = [1.35, 1.55, 1.72, 1.92];
+      var stretches = [1.45, 1.65, 1.8, 2.15];
       state.clockColor = tints[Math.floor(Math.random() * tints.length)];
       state.clockStretch = stretches[Math.floor(Math.random() * stretches.length)];
       saveState();
@@ -939,7 +939,7 @@
     // Clock style & stretch
     document.querySelectorAll("[data-stretch]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.65;
+        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.8;
         $("rngClockStretch").value = String(state.clockStretch);
         saveState();
         renderClockStyle();

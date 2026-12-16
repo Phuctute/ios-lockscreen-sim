@@ -7,11 +7,11 @@
   --text-muted: #94a3b8;
   --accent: #3b82f6;
   --clock-font: "Roboto Flex", -apple-system, sans-serif;
-  --clock-weight: 400;
+  --clock-weight: 500;
   --clock-color: #ffffff;
-  --clock-wdth: 58;
-  --clock-ytuc: 743;
-  --clock-size-mult: 1.9;
+  --clock-wdth: 68;
+  --clock-scaley: 1.58;
+  --clock-size-mult: 1.44;
   --clock-y: 0px;
   --ls-scale: 1;
 }
@@ -504,12 +504,13 @@ body:not(.device-iphone) .ls-date {
     "wght" var(--clock-weight),
     "wdth" var(--clock-wdth),
     "opsz" 144,
-    "YTUC" var(--clock-ytuc);
+    "YTFI" 788;
   color: var(--clock-color);
-  font-size: calc(96px * var(--clock-size-mult));
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  margin-top: 4px;
+  font-size: calc(104px * var(--clock-size-mult));
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  margin-top: calc((var(--clock-scaley) - 1) * 0.34em);
+  margin-bottom: calc((var(--clock-scaley) - 1) * 0.38em);
   padding: 4px 10px;
   border-radius: 22px;
   border: 1.5px solid transparent;
@@ -600,7 +601,9 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 
 .clock-part {
   display: inline-block;
-  padding: 0.04em 0.015em;
+  padding: 0.04em 0.01em;
+  transform-origin: center center;
+  transform: scaleY(var(--clock-scaley));
 }
 
 .clock-colon {
@@ -608,61 +611,56 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.22em;
-  margin: 0 0.03em;
+  gap: 0.24em;
+  margin: 0 0.025em;
 }
 
 .clock-colon i {
   display: block;
-  width: 0.075em;
-  height: 0.075em;
+  width: 0.068em;
+  height: 0.068em;
   border-radius: 50%;
   background: currentColor;
 }
 
 .ls-time.clock-glass .clock-glow {
-  mix-blend-mode: overlay;
+  mix-blend-mode: soft-light;
   color: rgba(255, 255, 255, 0.48);
 }
 
 .ls-time.clock-glass .clock-top {
-  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.18));
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.14));
 }
 
 .ls-time.clock-glass .clock-top .clock-part {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.38) 0%,
-    rgba(255, 255, 255, 0.15) 48%,
-    rgba(255, 255, 255, 0.12) 66%,
-    rgba(255, 255, 255, 0.34) 100%
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(255, 255, 255, 0.50) 52%,
+    rgba(255, 255, 255, 0.64) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 0.9px rgba(255, 255, 255, 0.62);
 }
 
 .ls-time.clock-glass .clock-top .clock-colon i {
-  background: rgba(255, 255, 255, 0.26);
-  border: 1px solid rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.58);
 }
 
 .ls-time.clock-glass.clock-tinted .clock-top .clock-part {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--clock-color) 42%, transparent) 0%,
-    color-mix(in srgb, var(--clock-color) 16%, transparent) 55%,
-    color-mix(in srgb, var(--clock-color) 36%, transparent) 100%
+    color-mix(in srgb, var(--clock-color) 76%, transparent) 0%,
+    color-mix(in srgb, var(--clock-color) 52%, transparent) 55%,
+    color-mix(in srgb, var(--clock-color) 66%, transparent) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-stroke: 0.9px color-mix(in srgb, var(--clock-color) 72%, #fff);
 }
 
 .ls-time.clock-glass.clock-tinted .clock-top .clock-colon i {
-  background: color-mix(in srgb, var(--clock-color) 28%, transparent);
-  border: 1px solid color-mix(in srgb, var(--clock-color) 72%, #fff);
+  background: color-mix(in srgb, var(--clock-color) 62%, transparent);
 }
 
 .ls-time:not(.clock-glass) .clock-glow {
@@ -677,6 +675,12 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 .ls-time.clock-wide {
   font-size: 98px;
   font-variation-settings: normal;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.ls-time.clock-wide .clock-part {
+  transform: none;
 }
 
 body.fullscreen-mode .ls-time {
@@ -688,8 +692,8 @@ body.fullscreen-mode .ls-time.holding {
   opacity: 0.72;
 }
 
-body.device-ipad-portrait .ls-time { font-size: calc(124px * var(--clock-size-mult)); }
-body.device-ipad-landscape .ls-time { font-size: calc(112px * var(--clock-size-mult)); }
+body.device-ipad-portrait .ls-time { font-size: calc(136px * var(--clock-size-mult)); }
+body.device-ipad-landscape .ls-time { font-size: calc(116px * var(--clock-size-mult)); }
 body.device-ipad-portrait .ls-time.clock-wide { font-size: 132px; }
 body.device-ipad-landscape .ls-time.clock-wide { font-size: 118px; }
 
@@ -1144,7 +1148,7 @@ body.fullscreen-mode .ls-bottom {
 }
 
 body.fullscreen-mode .ls-time {
-  font-size: calc(clamp(82px, min(23vw, 15.5dvh), 132px) * var(--clock-size-mult));
+  font-size: calc(clamp(84px, min(26vw, 14dvh), 130px) * var(--clock-size-mult));
 }
 
 body.fullscreen-mode .ls-time.clock-wide {

@@ -497,10 +497,10 @@ body:not(.device-iphone) .ls-date {
   font-weight: var(--clock-weight);
   color: var(--clock-color);
   font-size: 176px;
-  line-height: 0.9;
+  line-height: 1.08;
   letter-spacing: 0.01em;
-  margin-top: 4px;
-  margin-bottom: calc((var(--clock-stretch) - 1) * 0.78em);
+  margin-top: calc((var(--clock-stretch) - 1) * 0.32em);
+  margin-bottom: calc((var(--clock-stretch) - 1) * 0.36em);
   font-variant-numeric: tabular-nums;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -518,7 +518,8 @@ body:not(.device-iphone) .ls-date {
 
 .clock-part {
   display: inline-block;
-  transform-origin: top center;
+  padding: 0.05em 0.02em;
+  transform-origin: center center;
   transform: scaleY(var(--clock-stretch));
 }
 
@@ -527,9 +528,8 @@ body:not(.device-iphone) .ls-date {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.26em;
-  margin: 0 0.05em;
-  transform: translateY(calc((var(--clock-stretch) - 1) * 0.46em));
+  gap: 0.28em;
+  margin: 0 0.04em;
 }
 
 .clock-colon i {

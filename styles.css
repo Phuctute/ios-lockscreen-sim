@@ -6,10 +6,12 @@
   --text-ui: #f1f5f9;
   --text-muted: #94a3b8;
   --accent: #3b82f6;
-  --clock-font: "Pathway Gothic One", "Oswald", -apple-system, sans-serif;
+  --clock-font: "Roboto Flex", -apple-system, sans-serif;
   --clock-weight: 450;
   --clock-color: #ffffff;
-  --clock-size-mult: 2.25;
+  --clock-size-mult: 1.93;
+  --clock-vf: "wght" 500, "wdth" 38, "opsz" 144;
+  --clock-tracking: 0.004em;
   --clock-fit: 1;
   --clock-y: 0px;
   --ls-scale: 1;
@@ -499,10 +501,11 @@ body:not(.device-iphone) .ls-date {
   max-width: 94%;
   font-family: var(--clock-font);
   font-weight: var(--clock-weight);
+  font-variation-settings: var(--clock-vf);
   color: var(--clock-color);
   font-size: calc(102px * var(--clock-size-mult) * var(--clock-fit));
   line-height: 0.94;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--clock-tracking);
   margin-top: 6px;
   margin-bottom: 4px;
   padding: 6px 16px;
@@ -666,6 +669,7 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 .ls-time.clock-wide {
   font-size: calc(98px * var(--clock-fit));
   font-variation-settings: normal;
+  letter-spacing: -0.025em;
   margin-top: 4px;
   margin-bottom: 4px;
 }

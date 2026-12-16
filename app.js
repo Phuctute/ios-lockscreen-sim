@@ -1,8 +1,8 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v15";
+  var STORAGE_KEY = "ios_lockscreen_sim_v16";
 
   var FONT_MAP = {
-    tall: '"Pathway Gothic One", "Oswald", -apple-system, sans-serif',
+    tall: '"Roboto Flex", -apple-system, sans-serif',
     sf: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
     serif: '"Playfair Display", Georgia, serif',
     rounded: '"Rubik", -apple-system, sans-serif',
@@ -226,24 +226,16 @@
     var effectiveWeight = userW;
     var sizeMult = 1;
 
+    var clockVf = "normal";
+    var tracking = "-0.02em";
     if (state.clockFont === "tall") {
-      var s;
-      if (stretch <= 1.25) {
-        s = (stretch - 1) / 0.25;
-        fontFamily = '"Barlow", -apple-system, sans-serif';
-        sizeMult = 1.00 + s * (threeDig ? 0.14 : 0.10);
-        effectiveWeight = Math.round(Math.max(500, Math.min(700, userW + 170 - s * 70)) / 100) * 100;
-      } else if (stretch <= 1.65) {
-        s = (stretch - 1.25) / 0.40;
-        fontFamily = '"Oswald", -apple-system, sans-serif';
-        sizeMult = (threeDig ? 1.48 : 1.32) + s * (threeDig ? 0.36 : 0.26);
-        effectiveWeight = Math.round(Math.max(300, Math.min(600, userW + 40 - s * 80)));
-      } else {
-        s = (stretch - 1.65) / 0.65;
-        fontFamily = '"Pathway Gothic One", "Oswald", -apple-system, sans-serif';
-        sizeMult = (threeDig ? 2.10 : 1.78) + s * (threeDig ? 0.45 : 0.42);
-        effectiveWeight = 400;
-      }
+      var t = (stretch - 1) / 1.3;
+      fontFamily = FONT_MAP.tall;
+      sizeMult = 1.00 + t * (threeDig ? 1.55 : 1.35);
+      var wdth = Math.round(Math.max(25, Math.min(100, 100 / Math.pow(sizeMult, threeDig ? 1.25 : 1.48))));
+      effectiveWeight = Math.round(Math.max(200, Math.min(900, userW + 150 - t * 140)));
+      clockVf = '"wght" ' + effectiveWeight + ', "wdth" ' + wdth + ', "opsz" 144';
+      tracking = (-0.015 + t * 0.027).toFixed(4) + "em";
     }
 
     var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
@@ -252,6 +244,8 @@
 
     root.style.setProperty("--clock-font", fontFamily);
     root.style.setProperty("--clock-weight", String(effectiveWeight));
+    root.style.setProperty("--clock-vf", clockVf);
+    root.style.setProperty("--clock-tracking", tracking);
     root.style.setProperty("--clock-color", color);
     root.style.setProperty("--clock-size-mult", sizeMult.toFixed(3));
     root.style.setProperty("--clock-y", offsetY + "px");

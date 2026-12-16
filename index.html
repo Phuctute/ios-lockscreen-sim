@@ -14,14 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap"
-    rel="stylesheet"
-  />
-  <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@500;700&family=Rubik:wght@400;600&family=Space+Grotesk:wght@400;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body class="device-iphone">
   <div id="appShell" class="app-shell">
@@ -117,6 +113,15 @@
                 </button>
                 <div id="dateDisplay" class="ls-date" title="Bấm để chỉnh ngày tháng">Thứ Tư, 16 tháng 12</div>
                 <div id="timeDisplay" class="ls-time clock-glass" title="Bấm để kéo chỉnh độ dài hoặc vị trí đồng hồ">
+                  <svg class="clock-svg-defs" width="0" height="0" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="clockGlassGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop id="cgStop0" offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                        <stop id="cgStop1" offset="50%" stop-color="#ffffff" stop-opacity="1" />
+                        <stop id="cgStop2" offset="100%" stop-color="#ffffff" stop-opacity="1" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
                   <div class="clock-layer clock-glow" aria-hidden="true">
                     <span id="glowH" class="clock-part">07</span><span class="clock-colon"><i></i><i></i></span><span id="glowM" class="clock-part">20</span>
                   </div>
@@ -486,7 +491,7 @@
     </aside>
   </div>
 
-  <script src="wallpapers.js?v=19"></script>
-  <script src="app.js?v=19"></script>
+  <script src="wallpapers.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>

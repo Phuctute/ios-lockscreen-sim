@@ -671,6 +671,69 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
   margin-bottom: 4px;
 }
 
+.clock-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ls-time.clock-vector {
+  padding: 12px 16px;
+  line-height: 1;
+}
+
+.ls-time.clock-vector .clock-layer {
+  margin: 0;
+}
+
+.ls-time.clock-vector .clock-part,
+.ls-time.clock-vector.clock-glass .clock-top .clock-part,
+.ls-time.clock-vector.clock-glass.clock-tinted .clock-top .clock-part {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--clock-digit-gap, 6px);
+  padding: 0;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+}
+
+.ls-time.clock-vector .clock-colon {
+  padding-bottom: 0;
+  margin: 0 var(--clock-colon-mx, 6px);
+}
+
+.ls-time.clock-vector .clock-glow svg {
+  stroke: currentColor;
+}
+
+.ls-time.clock-vector.clock-glass .clock-glow {
+  mix-blend-mode: soft-light;
+  opacity: 0.34;
+  color: var(--clock-color);
+}
+
+.ls-time.clock-vector.clock-glass .clock-top {
+  opacity: 0.58;
+  filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.14));
+}
+
+.ls-time.clock-vector.clock-glass .clock-top svg {
+  stroke: url(#clockGlassGrad);
+}
+
+.ls-time.clock-vector.clock-glass .clock-top .clock-colon i {
+  background: var(--clock-color);
+}
+
+.ls-time.clock-vector:not(.clock-glass) .clock-top svg {
+  stroke: var(--clock-color);
+  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.28));
+}
+
 .ls-time.clock-wide .clock-part {
   transform: none;
 }

@@ -2,7 +2,7 @@
   var STORAGE_KEY = "ios_lockscreen_sim_v18";
 
   var FONT_MAP = {
-    tall: '"Roboto Flex", -apple-system, sans-serif',
+    tall: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
     sf: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
     serif: '"Playfair Display", Georgia, serif',
     rounded: '"Rubik", -apple-system, sans-serif',
@@ -59,6 +59,9 @@
   var enteredPasscode = "";
   var clockHoldTimer = null;
   var fsHintTimer = null;
+  var curHStr = "07";
+  var curMStr = "20";
+  var lastVectorKey = "";
 
   function loadState() {
     try {
@@ -160,10 +163,8 @@
       dateStr = enDays[d.getDay()] + ", " + enMonths[d.getMonth()] + " " + d.getDate();
     }
 
-    $("glowH").textContent = info.hStr;
-    $("glowM").textContent = info.mStr;
-    $("topH").textContent = info.hStr;
-    $("topM").textContent = info.mStr;
+    curHStr = info.hStr;
+    curMStr = info.mStr;
     $("dateDisplay").textContent = dateStr;
     renderClockStyle(info.hStr.length === 1);
 
@@ -212,48 +213,175 @@
     $("widgetBatteryArc").style.stroke = pct <= 20 ? "#ef4444" : "#4ade80";
   }
 
+  function makeIosDigitSvg(d, unitW, H, sw) {
+    var ratio = H / unitW;
+    var W = d === "1" ? unitW * 0.64 : unitW;
+    var xL = sw / 2;
+    var xR = W - sw / 2;
+    var yT = sw / 2;
+    var yB = H - sw / 2;
+    var iw = Math.max(4, xR - xL);
+    var ih = Math.max(8, yB - yT);
+    var rx = iw / 2;
+    var ry = Math.min(ih * 0.46, Math.max(rx * 1.02, Math.min(rx * 1.42, rx * (0.98 + Math.max(0, ratio - 1.35) * 0.13))));
+    var f = function (n) { return n.toFixed(2); };
+    var paths = "";
+
+    if (d === "0") {
+      paths = '<rect x="' + f(xL) + '" y="' + f(yT) + '" width="' + f(iw) + '" height="' + f(ih) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" />';
+    } else if (d === "1") {
+      var sx1 = xR - iw * 0.16;
+      var flagDrop = Math.min(ih * 0.21, Math.max(sw * 1.4, ry * 0.92));
+      paths =
+        '<path d="M ' + f(sx1) + ' 0 L ' + f(sx1) + ' ' + f(H) + '" />' +
+        '<path d="M ' + f(xL) + ' ' + f(yT + flagDrop) + ' L ' + f(sx1 + sw * 0.18) + ' ' + f(yT + sw * 0.02) + '" />';
+    } else if (d === "2") {
+      var ry2 = Math.min(ry, ih * 0.30);
+      var yTurn = yT + Math.min(ih * 0.40, ry2 * 1.42);
+      var c1y = yTurn + (yB - yTurn) * 0.48;
+      var c2y = yB - (yB - yTurn) * 0.36;
+      paths =
+        '<path d="M ' + f(xL) + ' ' + f(yT + ry2 * 1.04) + ' A ' + f(rx) + ' ' + f(ry2) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry2) + ' L ' + f(xR) + ' ' + f(yTurn) + ' C ' + f(xR) + ' ' + f(c1y) + ', ' + f(xL + iw * 0.04) + ' ' + f(c2y) + ', ' + f(xL + sw * 0.24) + ' ' + f(yB) + '" />' +
+        '<path d="M 0 ' + f(yB) + ' L ' + f(W) + ' ' + f(yB) + '" />';
+    } else if (d === "3") {
+      var yMid3 = yT + ih * 0.465;
+      var ry3T = Math.min(ry, (yMid3 - yT) * 0.49);
+      var ry3B = Math.min(ry, (yB - yMid3) * 0.49);
+      var xWaist = xL + iw * 0.32;
+      var xProng = xL + iw * 0.44;
+      paths =
+        '<path d="M ' + f(xL) + ' ' + f(yT + ry3T * 1.02) + ' A ' + f(rx) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry3T) + ' L ' + f(xR) + ' ' + f(yMid3 - ry3T) + ' A ' + f(xR - xProng) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xProng) + ' ' + f(yMid3) + ' L ' + f(xWaist) + ' ' + f(yMid3) + '" />' +
+        '<path d="M ' + f(xWaist) + ' ' + f(yMid3) + ' L ' + f(xProng) + ' ' + f(yMid3) + ' A ' + f(xR - xProng) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xR) + ' ' + f(yMid3 + ry3B) + ' L ' + f(xR) + ' ' + f(yB - ry3B) + ' A ' + f(rx) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ry3B * 1.02) + '" />';
+    } else if (d === "4") {
+      var sx4 = xR - iw * 0.20;
+      var yBar = yT + ih * (ratio > 2.2 ? 0.77 : 0.72);
+      paths =
+        '<path d="M ' + f(sx4) + ' 0 L ' + f(sx4) + ' ' + f(H) + '" />' +
+        '<path d="M 0 ' + f(yBar) + ' L ' + f(W) + ' ' + f(yBar) + '" />' +
+        '<path d="M ' + f(xL + sw * 0.24) + ' ' + f(yBar) + ' L ' + f(sx4 - sw * 0.04) + ' ' + f(yT - sw * 0.25) + '" />';
+    } else if (d === "5") {
+      var yMid5 = yT + ih * 0.43;
+      var ry5B = Math.min(ry, (yB - yMid5) * 0.48);
+      var xTop5 = xL + iw * 0.05;
+      var yJoin = yMid5 + ry5B * 0.56;
+      paths =
+        '<path d="M ' + f(xR - iw * 0.04) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yJoin) + '" stroke-linejoin="miter" />' +
+        '<path d="M ' + f(xTop5) + ' ' + f(yJoin) + ' C ' + f(xTop5 + iw * 0.04) + ' ' + f(yMid5 + ry5B * 0.04) + ', ' + f(xL + iw * 0.34) + ' ' + f(yMid5) + ', ' + f(xL + iw * 0.52) + ' ' + f(yMid5) + ' C ' + f(xR - iw * 0.12) + ' ' + f(yMid5) + ', ' + f(xR) + ' ' + f(yMid5 + ry5B * 0.36) + ', ' + f(xR) + ' ' + f(yMid5 + ry5B) + ' L ' + f(xR) + ' ' + f(yB - ry5B) + ' A ' + f(rx) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ry5B * 1.02) + '" />';
+    } else if (d === "6" || d === "9") {
+      var yBowlBot = yT + ih * (ratio > 2.2 ? 0.53 : 0.56);
+      var ryLoop = Math.min(ry, (yBowlBot - yT) * 0.49);
+      var ryTail = Math.min(ry, (yB - yBowlBot) * 0.72);
+      var stubRise = ratio > 1.7 ? Math.min(ih * 0.11, ryTail * 0.75) : Math.min(ih * 0.03, ryTail * 0.25);
+      var inner69 =
+        '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yBowlBot - ryLoop) + ' A ' + f(rx) + ' ' + f(ryLoop) + ' 0 0 1 ' + f(xL) + ' ' + f(yBowlBot - ryLoop) + ' L ' + f(xL) + ' ' + f(yT + ryLoop) + ' A ' + f(rx) + ' ' + f(ryLoop) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ryLoop) + '" />' +
+        '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yB - ryTail) + ' A ' + f(rx) + ' ' + f(ryTail) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ryTail) + ' L ' + f(xL) + ' ' + f(yB - ryTail - stubRise) + '" />';
+      paths = d === "6"
+        ? '<g transform="rotate(180 ' + f(W / 2) + ' ' + f(H / 2) + ')">' + inner69 + '</g>'
+        : inner69;
+    } else if (d === "7") {
+      paths =
+        '<path d="M 0 ' + f(yT) + ' L ' + f(W) + ' ' + f(yT) + '" />' +
+        '<path d="M ' + f(xR - sw * 0.06) + ' ' + f(yT) + ' L ' + f(xL + iw * 0.24) + ' ' + f(H + sw * 0.2) + '" />';
+    } else if (d === "8") {
+      var yMid8 = yT + ih * 0.47;
+      var inset = iw * 0.035;
+      var ry8T = Math.min(ry, (yMid8 - yT) * 0.49);
+      var ry8B = Math.min(ry, (yB - yMid8) * 0.49);
+      paths =
+        '<rect x="' + f(xL + inset) + '" y="' + f(yT) + '" width="' + f(iw - inset * 2) + '" height="' + f(yMid8 - yT) + '" rx="' + f(rx - inset) + '" ry="' + f(ry8T) + '" />' +
+        '<rect x="' + f(xL) + '" y="' + f(yMid8) + '" width="' + f(iw) + '" height="' + f(yB - yMid8) + '" rx="' + f(rx) + '" ry="' + f(ry8B) + '" />';
+    }
+
+    return '<svg width="' + f(W) + '" height="' + f(H) + '" viewBox="0 0 ' + f(W) + ' ' + f(H) + '" fill="none" stroke="currentColor" stroke-width="' + f(sw) + '" stroke-linecap="butt" style="overflow:hidden;display:block">' + paths + '</svg>';
+  }
+
   function renderClockStyle(isThreeDigit) {
     var root = document.documentElement;
     var stretch = Math.max(1, Math.min(2.3, Number(state.clockStretch) || 1.9));
-    var threeDig = typeof isThreeDigit === "boolean" ? isThreeDigit : ($("topH").textContent.length === 1);
+    var threeDig = typeof isThreeDigit === "boolean" ? isThreeDigit : (curHStr.length === 1);
     var userW = Number(state.clockWeight) || 450;
     var fontFamily = FONT_MAP[state.clockFont] || FONT_MAP.tall;
-    var effectiveWeight = userW;
-    var sizeMult = 1;
-
-    var clockVf = "normal";
-    var tracking = "-0.02em";
-    var colonDot = "0.085em";
-    var colonGap = "0.14em";
-    if (state.clockFont === "tall") {
-      var t = (stretch - 1) / 1.3;
-      fontFamily = FONT_MAP.tall;
-      sizeMult = 1.00 + t * (threeDig ? 4.15 : 3.10);
-      var wdth = Math.round(Math.max(25, Math.min(100, 100 / Math.pow(sizeMult, threeDig ? 0.85 : 1.15))));
-      effectiveWeight = Math.round(Math.max(200, Math.min(900, userW + 140 - t * 230)));
-      clockVf = '"wght" ' + effectiveWeight + ', "wdth" ' + wdth + ', "opsz" 144';
-      tracking = (-0.018 - t * 0.006).toFixed(4) + "em";
-      colonDot = (0.092 - t * 0.049).toFixed(4) + "em";
-      colonGap = (0.13 + t * 0.055).toFixed(4) + "em";
-    }
-
     var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
+    var isVector = state.clockFont === "tall";
+
+    ["cgStop0", "cgStop1", "cgStop2"].forEach(function (sid) {
+      var st = $(sid);
+      if (st) st.setAttribute("stop-color", color);
+    });
 
     root.style.setProperty("--clock-font", fontFamily);
-    root.style.setProperty("--clock-weight", String(effectiveWeight));
-    root.style.setProperty("--clock-vf", clockVf);
-    root.style.setProperty("--clock-tracking", tracking);
-    root.style.setProperty("--clock-colon-dot", colonDot);
-    root.style.setProperty("--clock-colon-gap", colonGap);
+    root.style.setProperty("--clock-weight", String(userW));
+    root.style.setProperty("--clock-vf", "normal");
+    root.style.setProperty("--clock-tracking", "-0.02em");
     root.style.setProperty("--clock-color", color);
-    root.style.setProperty("--clock-size-mult", sizeMult.toFixed(3));
     root.style.setProperty("--clock-y", offsetY + "px");
 
+    timeEl.classList.toggle("clock-vector", isVector);
     timeEl.classList.toggle("clock-glass", Boolean(state.clockGlass));
-    timeEl.classList.toggle("clock-wide", state.clockFont !== "tall");
+    timeEl.classList.toggle("clock-wide", !isVector);
     timeEl.classList.toggle("clock-tinted", color.toLowerCase() !== "#ffffff");
+
+    if (isVector) {
+      var lockEl = $("lockScreen");
+      var lockW = (lockEl && lockEl.clientWidth) || 320;
+      var lockH = (lockEl && lockEl.clientHeight) || 693;
+      var t = (stretch - 1) / 1.3;
+      var H_min = Math.min(lockH * 0.115, lockW * 0.255);
+      var H_max = Math.min(lockH * (threeDig ? 0.455 : 0.425), lockW * (threeDig ? 0.99 : 0.92));
+      var H = H_min + t * (H_max - H_min);
+
+      var allDigits = curHStr + curMStr;
+      var totalUnits = 0;
+      for (var i = 0; i < allDigits.length; i++) {
+        totalUnits += allDigits.charAt(i) === "1" ? 0.64 : 1.00;
+      }
+      var availW = Math.min(lockW * 0.74, 420);
+      var unitW_short = Math.min(H_min * 0.68, availW / (totalUnits + 0.55));
+      var unitW_tall = Math.min(availW / (totalUnits + 0.42), H_max * 0.27);
+      var unitW = unitW_short + t * (unitW_tall - unitW_short);
+
+      var digitGap = Math.max(4, unitW * (0.11 + t * 0.03));
+      var colonMx = Math.max(4, digitGap * 0.85);
+      var wf = Math.max(0, Math.min(1, (userW - 200) / 500));
+      var sw = Math.max(3, Math.min(unitW * 0.31, unitW * ((0.13 - t * 0.03) + wf * (0.16 - t * 0.02))));
+      var dotSize = Math.max(7, sw * 1.18);
+      var dotGap = H * (0.19 + t * 0.07);
+
+      root.style.setProperty("--clock-fit", "1");
+      root.style.setProperty("--clock-digit-gap", digitGap.toFixed(1) + "px");
+      root.style.setProperty("--clock-colon-mx", colonMx.toFixed(1) + "px");
+      root.style.setProperty("--clock-colon-dot", dotSize.toFixed(1) + "px");
+      root.style.setProperty("--clock-colon-gap", dotGap.toFixed(1) + "px");
+
+      var vKey = curHStr + ":" + curMStr + "|" + unitW.toFixed(1) + "|" + H.toFixed(1) + "|" + sw.toFixed(2);
+      if (vKey !== lastVectorKey) {
+        lastVectorKey = vKey;
+        var buildGroup = function (str) {
+          var html = "";
+          for (var k = 0; k < str.length; k++) html += makeIosDigitSvg(str.charAt(k), unitW, H, sw);
+          return html;
+        };
+        var hSvg = buildGroup(curHStr);
+        var mSvg = buildGroup(curMStr);
+        $("glowH").innerHTML = hSvg;
+        $("topH").innerHTML = hSvg;
+        $("glowM").innerHTML = mSvg;
+        $("topM").innerHTML = mSvg;
+      }
+    } else {
+      lastVectorKey = "";
+      root.style.setProperty("--clock-size-mult", "1");
+      root.style.setProperty("--clock-colon-dot", "0.085em");
+      root.style.setProperty("--clock-colon-gap", "0.14em");
+      $("glowH").textContent = curHStr;
+      $("topH").textContent = curHStr;
+      $("glowM").textContent = curMStr;
+      $("topM").textContent = curMStr;
+      fitClockToContainer();
+    }
+
     $("lblWeightVal").textContent = String(userW);
     $("lblStretchVal").textContent = stretch.toFixed(2) + "x";
     $("lblOffsetYVal").textContent = offsetY + "px";
@@ -262,8 +390,6 @@
       var val = parseFloat(btn.getAttribute("data-stretch"));
       btn.classList.toggle("active", Math.abs(val - stretch) < 0.04);
     });
-
-    fitClockToContainer();
   }
 
   function fitClockToContainer() {
@@ -568,12 +694,12 @@
   function bindEvents() {
     window.addEventListener("resize", function () {
       updateScale();
-      fitClockToContainer();
+      renderClockStyle();
     });
     window.addEventListener("orientationchange", function () {
       setTimeout(function () {
         updateScale();
-        fitClockToContainer();
+        renderClockStyle();
       }, 120);
     });
 
@@ -1079,7 +1205,9 @@
   bindEvents();
   renderAll();
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(fitClockToContainer);
+    document.fonts.ready.then(function () {
+      if (state.clockFont !== "tall") fitClockToContainer();
+    });
   }
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {

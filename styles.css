@@ -7,11 +7,10 @@
   --text-muted: #94a3b8;
   --accent: #3b82f6;
   --clock-font: "Roboto Flex", -apple-system, sans-serif;
-  --clock-weight: 500;
+  --clock-weight: 380;
   --clock-color: #ffffff;
-  --clock-wdth: 68;
-  --clock-scaley: 1.58;
-  --clock-size-mult: 1.44;
+  --clock-wdth: 50;
+  --clock-size-mult: 2.55;
   --clock-y: 0px;
   --ls-scale: 1;
 }
@@ -506,11 +505,11 @@ body:not(.device-iphone) .ls-date {
     "opsz" 144,
     "YTFI" 788;
   color: var(--clock-color);
-  font-size: calc(104px * var(--clock-size-mult));
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  margin-top: calc((var(--clock-scaley) - 1) * 0.34em);
-  margin-bottom: calc((var(--clock-scaley) - 1) * 0.38em);
+  font-size: calc(102px * var(--clock-size-mult));
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  margin-top: 6px;
+  margin-bottom: 4px;
   padding: 4px 10px;
   border-radius: 22px;
   border: 1.5px solid transparent;
@@ -601,9 +600,7 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 
 .clock-part {
   display: inline-block;
-  padding: 0.04em 0.01em;
-  transform-origin: center center;
-  transform: scaleY(var(--clock-scaley));
+  padding: 0.04em 0.005em;
 }
 
 .clock-colon {
@@ -611,14 +608,14 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.24em;
+  gap: 0.16em;
   margin: 0 0.025em;
 }
 
 .clock-colon i {
   display: block;
-  width: 0.068em;
-  height: 0.068em;
+  width: clamp(10px, 0.048em, 15px);
+  height: clamp(10px, 0.048em, 15px);
   border-radius: 50%;
   background: currentColor;
 }
@@ -692,8 +689,8 @@ body.fullscreen-mode .ls-time.holding {
   opacity: 0.72;
 }
 
-body.device-ipad-portrait .ls-time { font-size: calc(136px * var(--clock-size-mult)); }
-body.device-ipad-landscape .ls-time { font-size: calc(116px * var(--clock-size-mult)); }
+body.device-ipad-portrait .ls-time { font-size: calc(130px * var(--clock-size-mult)); }
+body.device-ipad-landscape .ls-time { font-size: calc(112px * var(--clock-size-mult)); }
 body.device-ipad-portrait .ls-time.clock-wide { font-size: 132px; }
 body.device-ipad-landscape .ls-time.clock-wide { font-size: 118px; }
 
@@ -1148,7 +1145,7 @@ body.fullscreen-mode .ls-bottom {
 }
 
 body.fullscreen-mode .ls-time {
-  font-size: calc(clamp(84px, min(26vw, 14dvh), 130px) * var(--clock-size-mult));
+  font-size: calc(clamp(80px, min(24.5vw, 13dvh), 120px) * var(--clock-size-mult));
 }
 
 body.fullscreen-mode .ls-time.clock-wide {

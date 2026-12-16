@@ -1,5 +1,5 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v10";
+  var STORAGE_KEY = "ios_lockscreen_sim_v12";
 
   var FONT_MAP = {
     tall: '"Roboto Flex", -apple-system, sans-serif',
@@ -40,7 +40,7 @@
     wallpaperDim: 0,
     wallpaperBlur: 0,
     clockFont: "tall",
-    clockStretch: 1.8,
+    clockStretch: 1.9,
     clockOffsetY: 0,
     clockWeight: 500,
     clockColor: "#ffffff",
@@ -170,6 +170,7 @@
     $("topM").textContent = info.mStr;
     $("dateDisplay").textContent = dateStr;
     $("ipadMiniDate").textContent = miniDateStr;
+    renderClockStyle(info.hStr.length === 1);
 
     if (state.liveTime) {
       var liveTimeVal = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
@@ -216,29 +217,32 @@
     $("widgetBatteryArc").style.stroke = pct <= 20 ? "#ef4444" : "#4ade80";
   }
 
-  function renderClockStyle() {
+  function renderClockStyle(isThreeDigit) {
     var root = document.documentElement;
-    var stretch = Math.max(1, Math.min(2.3, Number(state.clockStretch) || 1.8));
+    var stretch = Math.max(1, Math.min(2.3, Number(state.clockStretch) || 1.9));
     var t = (stretch - 1) / 1.3;
-    var wdth = Math.round(100 - t * 48);
-    var scaleY = 1 + t * 1.02;
-    var sizeMult = 1 + t * 0.72;
+    var threeDig = typeof isThreeDigit === "boolean" ? isThreeDigit : ($("topH").textContent.length === 1);
+    var minWdth = threeDig ? 32 : 25;
+    var wdth = Math.round(112 - t * (112 - minWdth));
+    var sizeMult = 1 + t * (threeDig ? 2.45 : 2.25);
+    var userW = Number(state.clockWeight) || 500;
+    // Optical weight compensation: keep absolute stroke thickness steady as font-size triples (no scaleY distortion)
+    var effectiveWeight = Math.round(Math.max(140, Math.min(900, (userW + 140) - t * 340)));
     var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
 
     root.style.setProperty("--clock-font", FONT_MAP[state.clockFont] || FONT_MAP.tall);
-    root.style.setProperty("--clock-weight", String(state.clockWeight || 500));
+    root.style.setProperty("--clock-weight", String(state.clockFont === "tall" ? effectiveWeight : userW));
     root.style.setProperty("--clock-color", color);
     root.style.setProperty("--clock-wdth", String(wdth));
-    root.style.setProperty("--clock-scaley", scaleY.toFixed(3));
     root.style.setProperty("--clock-size-mult", sizeMult.toFixed(3));
     root.style.setProperty("--clock-y", offsetY + "px");
 
     timeEl.classList.toggle("clock-glass", Boolean(state.clockGlass));
     timeEl.classList.toggle("clock-wide", state.clockFont !== "tall");
     timeEl.classList.toggle("clock-tinted", color.toLowerCase() !== "#ffffff");
-    $("lblWeightVal").textContent = String(state.clockWeight || 500);
+    $("lblWeightVal").textContent = String(userW);
     $("lblStretchVal").textContent = stretch.toFixed(2) + "x";
     $("lblOffsetYVal").textContent = offsetY + "px";
 
@@ -393,7 +397,7 @@
     }
     $("chk24h").checked = Boolean(state.use24h);
     $("selLanguage").value = state.language;
-    $("rngClockStretch").value = String(state.clockStretch || 1.8);
+    $("rngClockStretch").value = String(state.clockStretch || 1.9);
     $("rngClockOffsetY").value = String(state.clockOffsetY || 0);
     $("rngFontWeight").value = String(state.clockWeight || 500);
     $("chkClockGlass").checked = Boolean(state.clockGlass);
@@ -618,7 +622,7 @@
       e.stopPropagation();
       dragMode = "stretch";
       dragStartY = e.clientY;
-      dragOriginVal = Number(state.clockStretch) || 1.8;
+      dragOriginVal = Number(state.clockStretch) || 1.9;
       dragMoved = true;
       timeDisplayEl.classList.add("is-editing", "is-dragging");
       if (resizeHandleEl.setPointerCapture) resizeHandleEl.setPointerCapture(e.pointerId);
@@ -939,7 +943,7 @@
     // Clock style & stretch
     document.querySelectorAll("[data-stretch]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.8;
+        state.clockStretch = parseFloat(btn.getAttribute("data-stretch")) || 1.9;
         $("rngClockStretch").value = String(state.clockStretch);
         saveState();
         renderClockStyle();

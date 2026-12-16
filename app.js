@@ -1,5 +1,5 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v18";
+  var STORAGE_KEY = "ios_lockscreen_sim_v22";
 
   var FONT_MAP = {
     tall: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
@@ -46,7 +46,7 @@
     clockColor: "#ffffff",
     clockGlass: true,
     showStatusBar: true,
-    showLockIcon: false,
+    showLockIcon: true,
     showBottomActions: true,
     showWidgets: false,
     weatherTemp: "26°",

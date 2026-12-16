@@ -53,6 +53,148 @@
       ].join(", ")
     },
     {
+      id: "ios26-sky",
+      name: "iOS 26 Sky",
+      background: [
+        svgBg(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="skyBase" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0%" stop-color="#0ea5e9"/>
+                <stop offset="45%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#1e1b4b"/>
+              </linearGradient>
+              <linearGradient id="skyGlass1" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.92"/>
+                <stop offset="38%" stop-color="#38bdf8" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.72"/>
+              </linearGradient>
+              <linearGradient id="skyGlass2" x1="0.8" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.75"/>
+                <stop offset="48%" stop-color="#60a5fa" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#312e81" stop-opacity="0.85"/>
+              </linearGradient>
+              <radialGradient id="skyOrb" cx="35%" cy="22%" r="55%">
+                <stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#7dd3fc" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="1200" fill="url(#skyBase)"/>
+            <circle cx="260" cy="240" r="420" fill="url(#skyOrb)"/>
+            <path d="M-80 460 C120 300 380 480 640 280 C750 195 830 175 880 170 L880 1280 L-80 1280 Z" fill="url(#skyGlass2)"/>
+            <path d="M-80 690 C160 540 420 710 680 510 C780 435 845 415 880 405 L880 1280 L-80 1280 Z" fill="url(#skyGlass1)" opacity="0.86"/>
+            <path d="M-60 940 C200 810 490 920 760 740 C820 700 855 680 880 670 L880 1280 L-60 1280 Z" fill="url(#skyGlass2)" opacity="0.92"/>
+            <path d="M-60 458 C130 302 385 478 645 278 C752 195 830 175 880 170" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="2.5"/>
+            <path d="M-60 688 C170 538 425 708 685 508 C782 434 845 414 880 404" fill="none" stroke="rgba(255,255,255,0.56)" stroke-width="2.2"/>
+          </svg>
+        `)
+      ].join(", ")
+    },
+    {
+      id: "ios26-dusk",
+      name: "iOS 26 Dusk",
+      background: [
+        svgBg(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="duskBase" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3b2667"/>
+                <stop offset="48%" stop-color="#bc3f67"/>
+                <stop offset="100%" stop-color="#6b4e90"/>
+              </linearGradient>
+              <linearGradient id="duskWave1" x1="0.2" y1="0" x2="0.8" y2="1">
+                <stop offset="0%" stop-color="#ff9a8b" stop-opacity="0.94"/>
+                <stop offset="48%" stop-color="#f45c7a" stop-opacity="0.78"/>
+                <stop offset="100%" stop-color="#5d3b7d" stop-opacity="0.88"/>
+              </linearGradient>
+              <linearGradient id="duskWave2" x1="0.8" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#ffe0d8" stop-opacity="0.86"/>
+                <stop offset="45%" stop-color="#c39bd3" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#4a3b7a" stop-opacity="0.92"/>
+              </linearGradient>
+              <radialGradient id="duskGlow" cx="72%" cy="46%" r="52%">
+                <stop offset="0%" stop-color="#ffd1c4" stop-opacity="0.72"/>
+                <stop offset="60%" stop-color="#f06d7d" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#4a2b6e" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="1200" fill="url(#duskBase)"/>
+            <ellipse cx="520" cy="540" rx="440" ry="420" fill="url(#duskGlow)"/>
+            <path d="M-80 560 C140 390 360 560 580 340 C700 220 800 210 880 230 L880 1280 L-80 1280 Z" fill="url(#duskWave1)"/>
+            <path d="M-80 790 C150 650 380 820 650 640 C760 565 835 555 880 565 L880 1280 L-80 1280 Z" fill="url(#duskWave2)" opacity="0.92"/>
+            <path d="M-60 980 C210 860 480 960 780 820 L880 780 L880 1280 L-60 1280 Z" fill="url(#duskWave2)" opacity="0.86"/>
+            <path d="M-60 558 C145 392 365 558 585 340 C702 222 800 212 880 230" fill="none" stroke="rgba(255,236,230,0.58)" stroke-width="2.5"/>
+            <path d="M-60 788 C155 650 385 818 652 640 C760 566 835 556 880 565" fill="none" stroke="rgba(255,245,242,0.54)" stroke-width="2"/>
+          </svg>
+        `)
+      ].join(", ")
+    },
+    {
+      id: "ios26-halo",
+      name: "iOS 26 Halo",
+      background: [
+        svgBg(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="haloBase" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#67e8f9"/>
+                <stop offset="50%" stop-color="#a78bfa"/>
+                <stop offset="100%" stop-color="#f9a8d4"/>
+              </linearGradient>
+              <linearGradient id="haloWave1" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0%" stop-color="#ecfeff" stop-opacity="0.85"/>
+                <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.62"/>
+                <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.78"/>
+              </linearGradient>
+              <linearGradient id="haloWave2" x1="0.9" y1="0.1" x2="0.1" y2="0.9">
+                <stop offset="0%" stop-color="#fdf2f8" stop-opacity="0.82"/>
+                <stop offset="48%" stop-color="#f0abfc" stop-opacity="0.58"/>
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.78"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="1200" fill="url(#haloBase)"/>
+            <path d="M-80 420 C160 280 400 470 660 290 C765 215 835 200 880 205 L880 1280 L-80 1280 Z" fill="url(#haloWave1)"/>
+            <path d="M-80 730 C170 590 430 780 700 590 C790 525 845 510 880 515 L880 1280 L-80 1280 Z" fill="url(#haloWave2)"/>
+            <path d="M-60 418 C165 280 405 468 662 290 C765 216 835 202 880 205" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5"/>
+            <path d="M-60 728 C175 590 435 778 702 590 C790 526 845 512 880 515" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.2"/>
+          </svg>
+        `)
+      ].join(", ")
+    },
+    {
+      id: "ios26-shadow",
+      name: "iOS 26 Shadow",
+      background: [
+        svgBg(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="shBase" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#090d16"/>
+                <stop offset="50%" stop-color="#111827"/>
+                <stop offset="100%" stop-color="#05070d"/>
+              </linearGradient>
+              <linearGradient id="shWave1" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.45"/>
+                <stop offset="45%" stop-color="#3b82f6" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#090d16" stop-opacity="0.92"/>
+              </linearGradient>
+              <linearGradient id="shWave2" x1="0.8" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0.38"/>
+                <stop offset="48%" stop-color="#475569" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#020617" stop-opacity="0.94"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="1200" fill="url(#shBase)"/>
+            <path d="M-80 430 C160 270 400 470 670 280 C770 210 835 190 880 195 L880 1280 L-80 1280 Z" fill="url(#shWave1)"/>
+            <path d="M-80 740 C170 600 440 770 710 580 C795 520 845 505 880 510 L880 1280 L-80 1280 Z" fill="url(#shWave2)"/>
+            <path d="M-60 428 C165 270 405 468 672 280 C770 212 835 192 880 195" fill="none" stroke="rgba(186,230,253,0.48)" stroke-width="2.2"/>
+            <path d="M-60 738 C175 600 445 768 712 580 C795 522 845 506 880 510" fill="none" stroke="rgba(226,232,240,0.36)" stroke-width="2"/>
+          </svg>
+        `)
+      ].join(", ")
+    },
+    {
       id: "ios18-default",
       name: "iOS 18 Sắc Màu",
       background: [

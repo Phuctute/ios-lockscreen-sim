@@ -1,9 +1,10 @@
-var CACHE_NAME = "ios-lockscreen-v24";
+var CACHE_NAME = "ios-lockscreen-v25";
 var ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./wallpapers.js",
+  "./clock-glyphs.js",
   "./app.js",
   "./manifest.json",
   "./icon.svg"

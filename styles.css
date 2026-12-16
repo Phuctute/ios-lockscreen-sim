@@ -699,7 +699,7 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 }
 
 .ls-time.clock-vector .clock-glow svg {
-  stroke: currentColor;
+  fill: currentColor;
 }
 
 .ls-time.clock-vector.clock-glass .clock-glow {
@@ -709,12 +709,12 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 }
 
 .ls-time.clock-vector.clock-glass .clock-top {
-  opacity: 0.58;
+  opacity: 0.62;
   filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.14));
 }
 
 .ls-time.clock-vector.clock-glass .clock-top svg {
-  stroke: var(--clock-color);
+  fill: var(--clock-color);
 }
 
 .ls-time.clock-vector.clock-glass .clock-top .clock-colon i {
@@ -722,7 +722,7 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 }
 
 .ls-time.clock-vector:not(.clock-glass) .clock-top svg {
-  stroke: var(--clock-color);
+  fill: var(--clock-color);
   filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.28));
 }
 

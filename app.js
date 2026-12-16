@@ -213,142 +213,64 @@
     $("widgetBatteryArc").style.stroke = pct <= 20 ? "#ef4444" : "#4ade80";
   }
 
-  function makeIosDigitSvg(d, unitW, H, sw) {
-    var ratio = H / unitW;
-    var W = d === "1" ? unitW * 0.64 : unitW;
-    var xL = sw / 2;
-    var xR = W - sw / 2;
-    var yT = sw / 2;
-    var yB = H - sw / 2;
-    var iw = Math.max(4, xR - xL);
-    var ih = Math.max(8, yB - yT);
-    var rx = iw / 2;
-    var ry = Math.min(ih * 0.46, Math.max(rx * 1.02, Math.min(rx * 1.42, rx * (0.98 + Math.max(0, ratio - 1.35) * 0.13))));
-    var f = function (n) { return n.toFixed(2); };
-    var paths = "";
-
-    if (d === "0") {
-      paths = '<rect x="' + f(xL) + '" y="' + f(yT) + '" width="' + f(iw) + '" height="' + f(ih) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" />';
-    } else if (d === "1") {
-      var sx1 = xR - iw * 0.16;
-      var flagDrop = Math.min(ih * 0.19, Math.max(sw * 1.35, ry * 0.85));
-      var y1L = yT + flagDrop;
-      var dx1 = Math.max(2, sx1 - xL);
-      var yTop1 = sw * 0.2;
-      for (var i1 = 0; i1 < 3; i1++) {
-        var dy1 = Math.max(2, y1L - yTop1);
-        yTop1 = (sw / 2) * (Math.hypot(dx1, dy1) - dy1) / dx1;
-      }
-      paths =
-        '<path d="M ' + f(sx1) + ' 0 L ' + f(sx1) + ' ' + f(H) + '" />' +
-        '<path d="M ' + f(xL) + ' ' + f(y1L) + ' L ' + f(sx1) + ' ' + f(yTop1) + '" />';
-    } else if (d === "2") {
-      var ry2 = Math.min(ry, ih * 0.28);
-      var cx2 = xL + rx;
-      var cy2 = yT + ry2;
-      var xStart2 = ratio < 1.65 ? cx2 - rx * 0.968 : xL;
-      var yStart2 = ratio < 1.65 ? cy2 - ry2 * 0.251 : cy2;
-      var yTurn = yT + Math.min(ih * 0.34, ry2 * 1.22);
-      var c1y = yTurn + (yB - yTurn) * 0.30;
-      var c2y = yB - (yB - yTurn) * 0.30;
-      var dy2 = Math.max(2, yB - c2y);
-      var footX = xL;
-      var c2x = xL + iw * 0.20;
-      for (var i2 = 0; i2 < 4; i2++) {
-        c2x = footX + Math.max(2, (xR - footX) * 0.22);
-        var dx2 = c2x - footX;
-        footX = (sw / 2) * (Math.hypot(dx2, dy2) + dx2) / dy2;
-      }
-      c2x = footX + Math.max(2, (xR - footX) * 0.22);
-      paths =
-        '<path d="M ' + f(xStart2) + ' ' + f(yStart2) + ' A ' + f(rx) + ' ' + f(ry2) + ' 0 0 1 ' + f(xR) + ' ' + f(cy2) + ' L ' + f(xR) + ' ' + f(yTurn) + ' C ' + f(xR) + ' ' + f(c1y) + ', ' + f(c2x) + ' ' + f(c2y) + ', ' + f(footX) + ' ' + f(yB) + ' L ' + f(W) + ' ' + f(yB) + '" stroke-linejoin="miter" stroke-miterlimit="6" />';
-    } else if (d === "3") {
-      var yMid3 = yT + ih * 0.465;
-      var ry3T = Math.min(ry, (yMid3 - yT) * 0.48);
-      var ry3B = Math.min(ry, (yB - yMid3) * 0.48);
-      var cx3 = xL + rx;
-      var sin3 = ratio < 1.65 ? 0.964 : 1.0;
-      var cos3 = ratio < 1.65 ? 0.266 : 0.0;
-      var xTip3 = cx3 - rx * sin3;
-      var yTopTip3 = (yT + ry3T) - ry3T * cos3;
-      var yBotTip3 = (yB - ry3B) + ry3B * cos3;
-      var xWaist = xL + iw * 0.34;
-      var xProng = xL + iw * 0.48;
-      paths =
-        '<path d="M ' + f(xTip3) + ' ' + f(yTopTip3) + ' A ' + f(rx) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry3T) + ' L ' + f(xR) + ' ' + f(yMid3 - ry3T) + ' A ' + f(xR - xProng) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xProng) + ' ' + f(yMid3) + ' L ' + f(xWaist) + ' ' + f(yMid3) + '" />' +
-        '<path d="M ' + f(xWaist) + ' ' + f(yMid3) + ' L ' + f(xProng) + ' ' + f(yMid3) + ' A ' + f(xR - xProng) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xR) + ' ' + f(yMid3 + ry3B) + ' L ' + f(xR) + ' ' + f(yB - ry3B) + ' A ' + f(rx) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xTip3) + ' ' + f(yBotTip3) + '" />';
-    } else if (d === "4") {
-      var sx4 = xR - iw * 0.20;
-      var yBar = yT + ih * (ratio > 2.2 ? 0.77 : 0.72);
-      var xTop4 = sx4;
-      var dx04 = xL;
-      for (var i4 = 0; i4 < 4; i4++) {
-        var dx4 = Math.max(2, xTop4 - dx04);
-        var L4 = Math.hypot(dx4, yBar);
-        dx04 = (sw / 2) * (L4 + dx4) / yBar;
-        xTop4 = sx4 + (sw / 2) * (1 - L4 / yBar);
-      }
-      var slope4 = Math.max(2, xTop4 - dx04) / yBar;
-      var xExt4 = xTop4 + sw * slope4;
-      paths =
-        '<path d="M ' + f(sx4) + ' 0 L ' + f(sx4) + ' ' + f(H) + '" />' +
-        '<path d="M ' + f(xExt4) + ' ' + f(-sw) + ' L ' + f(dx04) + ' ' + f(yBar) + ' L ' + f(W) + ' ' + f(yBar) + '" stroke-linejoin="miter" stroke-miterlimit="6" />';
-    } else if (d === "5") {
-      var yMid5 = Math.max(yT + sw * 1.48, yT + ih * 0.42);
-      var yArch5 = yMid5 - Math.min(sw * 0.14, (yMid5 - yT) * 0.08);
-      var ry5B = Math.min(ry, (yB - yArch5) * 0.47);
-      var xTop5 = xL + iw * 0.05;
-      var xApex = xL + iw * 0.52;
-      var cx5 = xL + rx;
-      var sin5 = ratio < 1.65 ? 0.964 : 1.0;
-      var cos5 = ratio < 1.65 ? 0.266 : 0.0;
-      var xEnd5 = cx5 - rx * sin5;
-      var yEnd5 = (yB - ry5B) + ry5B * cos5;
-      paths =
-        '<path d="M ' + f(xR - iw * 0.04) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yMid5) + ' C ' + f(xTop5 + iw * 0.16) + ' ' + f(yMid5) + ', ' + f(xApex - iw * 0.18) + ' ' + f(yArch5) + ', ' + f(xApex) + ' ' + f(yArch5) + ' A ' + f(xR - xApex) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xR) + ' ' + f(yArch5 + ry5B) + ' L ' + f(xR) + ' ' + f(yB - ry5B) + ' A ' + f(rx) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xEnd5) + ' ' + f(yEnd5) + '" stroke-linejoin="miter" stroke-miterlimit="6" />';
-    } else if (d === "6" || d === "9") {
-      var yBowlBot = yT + ih * (ratio < 1.85 ? 0.50 : 0.53);
-      var ryLoop = Math.min(ry, (yBowlBot - yT) * 0.49);
-      var ryTail = Math.min(ry, (yB - yBowlBot) * 0.68);
-      var freeDrop = (yB - ryTail) - yBowlBot;
-      var tailPath;
-      if (freeDrop < sw * 1.45) {
-        var endX = (xL + rx) - rx * 0.90;
-        var endY = (yB - ryTail) + ryTail * 0.436;
-        tailPath = '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yB - ryTail) + ' A ' + f(rx) + ' ' + f(ryTail) + ' 0 0 1 ' + f(endX) + ' ' + f(endY) + '" />';
-      } else {
-        var stubRise = Math.min(ih * 0.11, ryTail * 0.72, Math.max(0, freeDrop - sw * 1.45));
-        tailPath = '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yB - ryTail) + ' A ' + f(rx) + ' ' + f(ryTail) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ryTail) + ' L ' + f(xL) + ' ' + f(yB - ryTail - stubRise) + '" />';
-      }
-      var inner69 =
-        '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yBowlBot - ryLoop) + ' A ' + f(rx) + ' ' + f(ryLoop) + ' 0 0 1 ' + f(xL) + ' ' + f(yBowlBot - ryLoop) + ' L ' + f(xL) + ' ' + f(yT + ryLoop) + ' A ' + f(rx) + ' ' + f(ryLoop) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ryLoop) + '" />' +
-        tailPath;
-      paths = d === "6"
-        ? '<g transform="rotate(180 ' + f(W / 2) + ' ' + f(H / 2) + ')">' + inner69 + '</g>'
-        : inner69;
-    } else if (d === "7") {
-      var xFoot7 = xL + iw * 0.24;
-      var dy7 = Math.max(2, H - yT);
-      var xCorner7 = xR;
-      for (var i7 = 0; i7 < 4; i7++) {
-        var dx7 = Math.max(2, xCorner7 - xFoot7);
-        xCorner7 = W - (sw / 2) * (Math.hypot(dx7, dy7) + dx7) / dy7;
-      }
-      var slope7 = Math.max(2, xCorner7 - xFoot7) / dy7;
-      var xExt7 = xFoot7 - sw * slope7;
-      paths =
-        '<path d="M 0 ' + f(yT) + ' L ' + f(xCorner7) + ' ' + f(yT) + ' L ' + f(xExt7) + ' ' + f(H + sw) + '" stroke-linejoin="miter" stroke-miterlimit="6" />';
-    } else if (d === "8") {
-      var yMid8 = yT + ih * 0.47;
-      var inset = iw * 0.035;
-      var ry8T = Math.min(ry, (yMid8 - yT) * 0.49);
-      var ry8B = Math.min(ry, (yB - yMid8) * 0.49);
-      paths =
-        '<rect x="' + f(xL + inset) + '" y="' + f(yT) + '" width="' + f(iw - inset * 2) + '" height="' + f(yMid8 - yT) + '" rx="' + f(rx - inset) + '" ry="' + f(ry8T) + '" />' +
-        '<rect x="' + f(xL) + '" y="' + f(yMid8) + '" width="' + f(iw) + '" height="' + f(yB - yMid8) + '" rx="' + f(rx) + '" ry="' + f(ry8B) + '" />';
+  function mapStretchY(y, H0, extraH, bands) {
+    var add = 0;
+    for (var i = 0; i < bands.length; i++) {
+      var y0 = bands[i][0] * H0;
+      var y1 = bands[i][1] * H0;
+      var w = bands[i][2];
+      if (y <= y0) continue;
+      if (y >= y1) add += extraH * w;
+      else add += extraH * w * ((y - y0) / (y1 - y0));
     }
+    return y + add;
+  }
 
-    return '<svg width="' + f(W) + '" height="' + f(H) + '" viewBox="0 0 ' + f(W) + ' ' + f(H) + '" fill="none" stroke="currentColor" stroke-width="' + f(sw) + '" stroke-linecap="butt" style="overflow:hidden;display:block">' + paths + '</svg>';
+  function getGlyphBoxWidth(ch, wf, stretchFactor, targetH, widthScale) {
+    var glyphs = window.IOS26_CLOCK_GLYPHS;
+    var g = glyphs && glyphs[ch];
+    if (!g) return targetH * 0.5;
+    var H0 = 742;
+    var vh = H0 * stretchFactor;
+    var xMin = g.x[0] + (g.x[2] - g.x[0]) * wf - 6;
+    var xMax = g.x[1] + (g.x[3] - g.x[1]) * wf + 6;
+    return ((xMax - xMin) / vh) * targetH * widthScale;
+  }
+
+  function makeIosDigitSvg(ch, wf, stretchFactor, targetH, widthScale) {
+    var glyphs = window.IOS26_CLOCK_GLYPHS;
+    var g = glyphs && glyphs[ch];
+    if (!g) return "";
+    var H0 = 742;
+    var extraH = H0 * (stretchFactor - 1);
+    var vh = H0 + extraH;
+    var xMin = g.x[0] + (g.x[2] - g.x[0]) * wf - 6;
+    var xMax = g.x[1] + (g.x[3] - g.x[1]) * wf + 6;
+    var vw = xMax - xMin;
+    var f = function (n) { return n.toFixed(1); };
+    var cmds = g.c;
+    var a = g.a;
+    var b = g.b;
+    var bands = g.y;
+    var dOut = "";
+    var idx = 0;
+    for (var i = 0; i < cmds.length; i++) {
+      var cmd = cmds.charAt(i);
+      if (cmd === "Z") {
+        dOut += "Z";
+        continue;
+      }
+      var pairCount = cmd === "Q" ? 2 : cmd === "C" ? 3 : 1;
+      dOut += cmd;
+      for (var p = 0; p < pairCount; p++) {
+        var rx = a[idx] + (b[idx] - a[idx]) * wf - xMin;
+        var ry = mapStretchY(a[idx + 1] + (b[idx + 1] - a[idx + 1]) * wf, H0, extraH, bands);
+        idx += 2;
+        dOut += (p > 0 ? " " : "") + f(rx) + " " + f(ry);
+      }
+    }
+    var pxW = (vw / vh) * targetH * widthScale;
+    return '<svg width="' + f(pxW) + '" height="' + f(targetH) + '" viewBox="0 0 ' + f(vw) + ' ' + f(vh) + '" preserveAspectRatio="none" fill="currentColor" style="display:block"><path d="' + dOut + '"/></svg>';
   }
 
   function renderClockStyle(isThreeDigit) {
@@ -360,7 +282,7 @@
     var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
-    var isVector = state.clockFont === "tall";
+    var isVector = state.clockFont === "tall" && Boolean(window.IOS26_CLOCK_GLYPHS);
 
     root.style.setProperty("--clock-font", fontFamily);
     root.style.setProperty("--clock-weight", String(userW));
@@ -395,34 +317,37 @@
       var H_max = isLand ? Math.min(lockH * (threeDig ? 0.50 : 0.48), lockW * 0.62) : Math.min(lockH * (threeDig ? 0.46 : 0.43), lockW * (threeDig ? 0.99 : 0.92));
       var H = H_min + t * (H_max - H_min);
 
-      var allDigits = curHStr + curMStr;
-      var totalUnits = 0;
-      for (var i = 0; i < allDigits.length; i++) {
-        totalUnits += allDigits.charAt(i) === "1" ? 0.64 : 1.00;
-      }
+      var stretchFactor = 1 + t * (isLand ? 1.45 : (threeDig ? 1.75 : 1.70));
+      var userWf = Math.max(0, Math.min(1, (userW - 200) / 500));
+      var wfShort = Math.max(0.15, Math.min(1, 0.34 + userWf * 0.72));
+      var wfTall = Math.max(0.05, Math.min(1, (isLand ? 0.30 : 0.14) + userWf * 0.80));
+      var wf = wfShort + t * (wfTall - wfShort);
+
+      var condExp = isLand ? 0.18 : 0.30;
+      var widthScale = 1 / Math.pow(stretchFactor, condExp);
+
       var headerW = lockW - (state.device === "ipad-landscape" && !state.fullscreen ? 80 : 36);
       var maxBoxW = isLand ? Math.min(headerW * 0.72, 680) : Math.min(headerW * 0.88, 620);
       var maxInnerW = Math.max(120, maxBoxW - 42);
-      var unitW_short = Math.min(H_min * 0.68, maxInnerW / (totalUnits + 0.85));
-      var unitW_tall = Math.min(maxInnerW / (totalUnits + 0.85), H_max * (isLand ? 0.36 : 0.30));
-      var unitW = unitW_short + t * (unitW_tall - unitW_short);
 
-      var digitGap = Math.max(4, unitW * (0.11 + t * 0.03));
-      var colonMx = Math.max(4, digitGap * 0.85);
-      var wf = Math.max(0, Math.min(1, (userW - 200) / 500));
-      var swRatio = (0.16 - t * 0.02) + wf * (0.16 - t * 0.02);
-      var sw = Math.max(3, Math.min(unitW * 0.29, H * 0.155, unitW * swRatio));
-      var dotSize = Math.max(8, sw * 1.22);
-      var dotGap = H * (0.19 + t * 0.05);
+      var allDigits = curHStr + curMStr;
+      var sumW = 0;
+      for (var i = 0; i < allDigits.length; i++) {
+        sumW += getGlyphBoxWidth(allDigits.charAt(i), wf, stretchFactor, H, widthScale);
+      }
+      var baseUnit = H / stretchFactor;
+      var digitGap = Math.max(3, baseUnit * (0.048 + t * 0.014));
+      var colonMx = Math.max(6, digitGap * 1.65);
+      var dotSize = Math.max(7, baseUnit * (0.11 + wf * 0.045));
+      var dotGap = H * (0.18 + t * 0.06);
 
       var nGaps = Math.max(0, curHStr.length - 1) + Math.max(0, curMStr.length - 1);
-      var estTotalW = totalUnits * unitW + nGaps * digitGap + dotSize + 2 * colonMx;
+      var estTotalW = sumW + nGaps * digitGap + dotSize + 2 * colonMx;
       if (estTotalW > maxInnerW) {
         var fitK = maxInnerW / estTotalW;
-        unitW *= fitK;
+        widthScale *= fitK;
         digitGap *= fitK;
         colonMx *= fitK;
-        sw = Math.max(3, sw * fitK);
         dotSize = Math.max(6, dotSize * fitK);
       }
 
@@ -432,12 +357,12 @@
       root.style.setProperty("--clock-colon-dot", dotSize.toFixed(1) + "px");
       root.style.setProperty("--clock-colon-gap", dotGap.toFixed(1) + "px");
 
-      var vKey = curHStr + ":" + curMStr + "|" + unitW.toFixed(1) + "|" + H.toFixed(1) + "|" + sw.toFixed(2);
+      var vKey = curHStr + ":" + curMStr + "|" + wf.toFixed(3) + "|" + stretchFactor.toFixed(3) + "|" + H.toFixed(1) + "|" + widthScale.toFixed(3);
       if (vKey !== lastVectorKey) {
         lastVectorKey = vKey;
         var buildGroup = function (str) {
           var html = "";
-          for (var k = 0; k < str.length; k++) html += makeIosDigitSvg(str.charAt(k), unitW, H, sw);
+          for (var k = 0; k < str.length; k++) html += makeIosDigitSvg(str.charAt(k), wf, stretchFactor, H, widthScale);
           return html;
         };
         var hSvg = buildGroup(curHStr);

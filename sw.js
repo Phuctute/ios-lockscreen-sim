@@ -1,4 +1,4 @@
-var CACHE_NAME = "ios-lockscreen-v33";
+var CACHE_NAME = "ios-lockscreen-v34";
 var ASSETS = [
   "./",
   "./index.html",
@@ -41,13 +41,19 @@ self.addEventListener("activate", function (event) {
 
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
+  var isSameOrigin = event.request.url.indexOf(self.location.origin) === 0;
+  var reqPromise = isSameOrigin
+    ? fetch(event.request, { cache: "no-cache" })
+    : fetch(event.request);
   event.respondWith(
-    fetch(event.request)
+    reqPromise
       .then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE_NAME).then(function (cache) {
-          cache.put(event.request, copy);
-        });
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(event.request, copy);
+          });
+        }
         return res;
       })
       .catch(function () {

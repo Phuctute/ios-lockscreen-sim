@@ -248,9 +248,9 @@
     if (isTall) {
       var t = (stretch - 1) / 1.3;
       var wdthMin = dim.isLand ? 48 : 32;
-      var wdth = 100 - Math.pow(t, 0.78) * (100 - wdthMin);
-      var wBoostShort = 120;
-      var wBoostTall = dim.isLand ? 110 : 0;
+      var wdth = 100 - Math.pow(t, 0.58) * (100 - wdthMin);
+      var wBoostShort = 160;
+      var wBoostTall = dim.isLand ? 140 : 55;
       effW = Math.max(200, Math.min(700, Math.round(userW + wBoostShort + t * (wBoostTall - wBoostShort))));
       fontFamily = '"iOS26Time", -apple-system, sans-serif';
       tracking = "0em";
@@ -261,16 +261,16 @@
         : Math.min(dim.h * 0.112, dim.w * 0.25);
       var hMax = dim.isLand
         ? Math.min(dim.h * (threeDig ? 0.49 : 0.46), dim.w * 0.58)
-        : Math.min(dim.h * (threeDig ? 0.46 : 0.42), dim.w * (threeDig ? 0.98 : 0.90));
+        : Math.min(dim.h * (threeDig ? 0.46 : 0.41), dim.w * (threeDig ? 0.98 : 0.92));
       var targetCapH = hMin + t * (hMax - hMin);
       clockPx = targetCapH / capRatio;
 
       var wt = (effW - 200) / 500;
       var wd = (wdth - 32) / 68;
-      var sxU = (38 + wt * 36) + wd * ((54 + wt * 84) - (38 + wt * 36));
+      var sxU = (30 + wt * 34) + wd * ((54 + wt * 80) - (30 + wt * 34));
       dotEm = (sxU * 1.28) / 1000;
       gapEm = Math.max(0.08, (0.455 * capRatio) - dotEm);
-      mxEm = 0.022 + 0.016 * wd;
+      mxEm = 0.020 + 0.016 * wd;
 
       root.style.setProperty("--clock-vf", '"wght" ' + effW + ', "wdth" ' + wdth.toFixed(1));
     } else {
@@ -322,8 +322,8 @@
     var dim = getLockDimensions();
     var headerPad = state.device === "ipad-landscape" && !state.fullscreen ? 80 : 36;
     var headerW = dim.w - headerPad;
-    var maxBoxW = dim.isLand ? Math.min(headerW * 0.72, 680) : Math.min(headerW * 0.88, 600);
-    var maxInnerW = Math.max(120, maxBoxW - 38);
+    var maxBoxW = dim.isLand ? Math.min(headerW * 0.74, 680) : Math.min(headerW * 0.94, 620);
+    var maxInnerW = Math.max(120, maxBoxW - 32);
     var maxInnerH = dim.isLand ? dim.h * 0.47 : dim.h * 0.44;
     var contentW = topLayer.scrollWidth;
     var contentH = topLayer.scrollHeight;

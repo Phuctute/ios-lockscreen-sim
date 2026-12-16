@@ -1,8 +1,8 @@
 @font-face {
-  font-family: "iOS26Clock";
-  src: url("ios26-clock.woff2?v=27") format("woff2");
+  font-family: "ClockFlex";
+  src: url("ios26-clock.woff2?v=28") format("woff2");
   font-weight: 200 700;
-  font-stretch: 32% 100%;
+  font-stretch: 28% 100%;
   font-style: normal;
   font-display: swap;
 }
@@ -15,7 +15,7 @@
   --text-ui: #f1f5f9;
   --text-muted: #94a3b8;
   --accent: #3b82f6;
-  --clock-font: "iOS26Clock", -apple-system, sans-serif;
+  --clock-font: "ClockFlex", -apple-system, sans-serif;
   --clock-weight: 450;
   --clock-color: #ffffff;
   --clock-px: 200px;
@@ -512,7 +512,7 @@ body:not(.device-iphone) .ls-date {
   letter-spacing: var(--clock-tracking);
   margin-top: 4px;
   margin-bottom: 4px;
-  padding: 12px 18px 10px;
+  padding: 14px 18px 4px;
   border-radius: 22px;
   border: 1.5px solid transparent;
   -webkit-user-select: none;

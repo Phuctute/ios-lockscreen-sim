@@ -247,28 +247,27 @@
 
     if (isTall) {
       var t = (stretch - 1) / 1.3;
-      var wdthMin = dim.isLand ? 44 : 32;
-      var wdth = 100 - Math.pow(t, 0.88) * (100 - wdthMin);
-      var wBoostShort = 135;
-      var wBoostTall = dim.isLand ? 85 : -10;
-      effW = Math.max(200, Math.min(700, Math.round(userW + wBoostShort + t * (wBoostTall - wBoostShort))));
-      fontFamily = '"iOS26Clock", -apple-system, sans-serif';
+      var wNorm = (userW - 200) / 500;
+      var wdthMin = dim.isLand ? 44 : 28;
+      var wdth = 100 - Math.pow(t, 0.86) * (100 - wdthMin);
+      var wShort = 280 + wNorm * 380;
+      var wTall = dim.isLand ? (260 + wNorm * 340) : (220 + wNorm * 320);
+      effW = Math.max(200, Math.min(700, Math.round(wShort + t * (wTall - wShort))));
+      fontFamily = '"ClockFlex", -apple-system, sans-serif';
       tracking = "0em";
 
-      var capRatio = 0.74;
+      var capRatio = 0.711;
       var hMin = dim.isLand
         ? Math.min(dim.h * 0.148, dim.w * 0.16)
         : Math.min(dim.h * 0.112, dim.w * 0.25);
       var hMax = dim.isLand
-        ? Math.min(dim.h * (threeDig ? 0.49 : 0.47), dim.w * 0.58)
+        ? Math.min(dim.h * (threeDig ? 0.49 : 0.46), dim.w * 0.58)
         : Math.min(dim.h * (threeDig ? 0.46 : 0.42), dim.w * (threeDig ? 0.98 : 0.90));
       var targetCapH = hMin + t * (hMax - hMin);
       clockPx = targetCapH / capRatio;
 
-      var wt = (effW - 200) / 500;
-      var wd = (wdth - 32) / 68;
-      var strokeU = (26 + wt * 36) + wd * ((46 + wt * 92) - (26 + wt * 36));
-      dotEm = (strokeU / 1000) * (1.22 + 0.08 * wd);
+      var wd = (wdth - 28) / 72;
+      dotEm = 0.048 + ((effW - 200) / 500) * 0.036 + wd * 0.018;
       gapEm = (0.21 + t * 0.05) * capRatio;
       mxEm = 0.018 + 0.022 * wd;
 

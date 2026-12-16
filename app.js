@@ -247,47 +247,32 @@
 
     if (isTall) {
       var t = (stretch - 1) / 1.3;
-      var capRatio;
-      if (stretch < 1.22) {
-        fontFamily = '"Barlow", "Inter", -apple-system, sans-serif';
-        capRatio = 0.71;
-        effW = Math.min(700, Math.round(userW + 150));
-        tracking = "-0.025em";
-      } else if (stretch < 1.48) {
-        fontFamily = '"Barlow Semi Condensed", "Barlow", sans-serif';
-        capRatio = 0.71;
-        effW = Math.min(700, Math.round(userW + 110));
-        tracking = "-0.02em";
-      } else if (stretch < 1.76) {
-        fontFamily = '"Barlow Condensed", "Barlow", sans-serif';
-        capRatio = 0.71;
-        effW = Math.min(700, Math.round(userW + 60));
-        tracking = "-0.015em";
-      } else if (stretch < 2.08) {
-        fontFamily = '"Antonio", "Barlow Condensed", sans-serif';
-        capRatio = 0.78;
-        effW = Math.min(700, Math.round(userW + (dim.isLand ? 40 : 0)));
-        tracking = "-0.012em";
-      } else {
-        fontFamily = '"Big Shoulders Display", "Antonio", sans-serif';
-        capRatio = 0.78;
-        effW = Math.min(800, Math.round(userW + (dim.isLand ? 40 : 0)));
-        tracking = "-0.01em";
-      }
+      var wdthMin = dim.isLand ? 44 : 32;
+      var wdth = 100 - Math.pow(t, 0.88) * (100 - wdthMin);
+      var wBoostShort = 135;
+      var wBoostTall = dim.isLand ? 85 : -10;
+      effW = Math.max(200, Math.min(700, Math.round(userW + wBoostShort + t * (wBoostTall - wBoostShort))));
+      fontFamily = '"iOS26Clock", -apple-system, sans-serif';
+      tracking = "0em";
 
+      var capRatio = 0.74;
       var hMin = dim.isLand
-        ? Math.min(dim.h * 0.145, dim.w * 0.16)
-        : Math.min(dim.h * 0.108, dim.w * 0.24);
+        ? Math.min(dim.h * 0.148, dim.w * 0.16)
+        : Math.min(dim.h * 0.112, dim.w * 0.25);
       var hMax = dim.isLand
-        ? Math.min(dim.h * (threeDig ? 0.48 : 0.44), dim.w * 0.56)
-        : Math.min(dim.h * (threeDig ? 0.40 : 0.34), dim.w * (threeDig ? 0.88 : 0.78));
+        ? Math.min(dim.h * (threeDig ? 0.49 : 0.47), dim.w * 0.58)
+        : Math.min(dim.h * (threeDig ? 0.46 : 0.42), dim.w * (threeDig ? 0.98 : 0.90));
       var targetCapH = hMin + t * (hMax - hMin);
       clockPx = targetCapH / capRatio;
 
-      var wNorm = (userW - 200) / 500;
-      dotEm = (0.092 + wNorm * 0.032) * capRatio;
+      var wt = (effW - 200) / 500;
+      var wd = (wdth - 32) / 68;
+      var strokeU = (26 + wt * 36) + wd * ((46 + wt * 92) - (26 + wt * 36));
+      dotEm = (strokeU / 1000) * (1.22 + 0.08 * wd);
       gapEm = (0.21 + t * 0.05) * capRatio;
-      mxEm = (0.052 - t * 0.01) * capRatio;
+      mxEm = 0.018 + 0.022 * wd;
+
+      root.style.setProperty("--clock-vf", '"wght" ' + effW + ', "wdth" ' + wdth.toFixed(1));
     } else {
       clockPx = dim.isLand
         ? Math.min(dim.h * 0.175, 132)
@@ -295,11 +280,11 @@
       dotEm = 0.085;
       gapEm = 0.14;
       mxEm = 0.025;
+      root.style.setProperty("--clock-vf", "normal");
     }
 
     root.style.setProperty("--clock-font", fontFamily);
     root.style.setProperty("--clock-weight", String(effW));
-    root.style.setProperty("--clock-vf", "normal");
     root.style.setProperty("--clock-px", clockPx.toFixed(1) + "px");
     root.style.setProperty("--clock-tracking", tracking);
     root.style.setProperty("--clock-colon-dot", dotEm.toFixed(4) + "em");
@@ -339,7 +324,7 @@
     var headerW = dim.w - headerPad;
     var maxBoxW = dim.isLand ? Math.min(headerW * 0.72, 680) : Math.min(headerW * 0.88, 600);
     var maxInnerW = Math.max(120, maxBoxW - 38);
-    var maxInnerH = dim.isLand ? dim.h * 0.52 : dim.h * 0.44;
+    var maxInnerH = dim.isLand ? dim.h * 0.47 : dim.h * 0.44;
     var contentW = topLayer.scrollWidth;
     var contentH = topLayer.scrollHeight;
     var fit = 1;

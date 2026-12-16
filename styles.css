@@ -1,8 +1,8 @@
 @font-face {
-  font-family: "ClockFlex";
-  src: url("ios26-clock.woff2?v=28") format("woff2");
+  font-family: "iOS26Time";
+  src: url("ios26-clock.woff2?v=29") format("woff2");
   font-weight: 200 700;
-  font-stretch: 28% 100%;
+  font-stretch: 32% 100%;
   font-style: normal;
   font-display: swap;
 }
@@ -15,11 +15,11 @@
   --text-ui: #f1f5f9;
   --text-muted: #94a3b8;
   --accent: #3b82f6;
-  --clock-font: "ClockFlex", -apple-system, sans-serif;
+  --clock-font: "iOS26Time", -apple-system, sans-serif;
   --clock-weight: 450;
   --clock-color: #ffffff;
   --clock-px: 200px;
-  --clock-vf: "wght" 450, "wdth" 48;
+  --clock-vf: "wght" 450, "wdth" 40;
   --clock-tracking: 0em;
   --clock-colon-dot: 0.064em;
   --clock-colon-gap: 0.20em;
@@ -508,11 +508,11 @@ body:not(.device-iphone) .ls-date {
   font-variation-settings: var(--clock-vf);
   color: var(--clock-color);
   font-size: calc(var(--clock-px) * var(--clock-fit));
-  line-height: 0.88;
+  line-height: 0.90;
   letter-spacing: var(--clock-tracking);
   margin-top: 4px;
   margin-bottom: 4px;
-  padding: 14px 18px 4px;
+  padding: 12px 18px 10px;
   border-radius: 22px;
   border: 1.5px solid transparent;
   -webkit-user-select: none;
@@ -607,7 +607,7 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
   align-items: center;
   gap: var(--clock-colon-gap);
   margin: 0 var(--clock-colon-mx);
-  transform: translateY(-0.02em);
+  transform: translateY(-0.015em);
 }
 
 .clock-colon i {

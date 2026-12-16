@@ -236,22 +236,25 @@
         '<path d="M ' + f(sx1) + ' 0 L ' + f(sx1) + ' ' + f(H) + '" />' +
         '<path d="M ' + f(xL) + ' ' + f(yT + flagDrop) + ' L ' + f(sx1 + sw * 0.18) + ' ' + f(yT + sw * 0.02) + '" />';
     } else if (d === "2") {
-      var ry2 = Math.min(ry, ih * 0.30);
-      var yTurn = yT + Math.min(ih * 0.34, ry2 * 1.24);
-      var c1y = yTurn + (yB - yTurn) * 0.34;
+      var ry2 = Math.min(ry, ih * 0.28);
+      var yStart2 = yT + ry2 * (ratio < 1.65 ? 0.92 : 1.02);
+      var yTurn = yT + Math.min(ih * 0.34, ry2 * 1.22);
+      var c1y = yTurn + (yB - yTurn) * 0.32;
       var c2y = yB - (yB - yTurn) * 0.30;
+      var footX = xL + sw * 0.14;
       paths =
-        '<path d="M ' + f(xL) + ' ' + f(yT + ry2 * 1.04) + ' A ' + f(rx) + ' ' + f(ry2) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry2) + ' L ' + f(xR) + ' ' + f(yTurn) + ' C ' + f(xR) + ' ' + f(c1y) + ', ' + f(xL + iw * 0.04) + ' ' + f(c2y) + ', ' + f(xL + sw * 0.30) + ' ' + f(yB) + '" />' +
+        '<path d="M ' + f(xL) + ' ' + f(yStart2) + ' A ' + f(rx) + ' ' + f(ry2) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry2) + ' L ' + f(xR) + ' ' + f(yTurn) + ' C ' + f(xR) + ' ' + f(c1y) + ', ' + f(xL + iw * 0.12) + ' ' + f(c2y) + ', ' + f(footX) + ' ' + f(yB + sw * 0.15) + '" />' +
         '<path d="M 0 ' + f(yB) + ' L ' + f(W) + ' ' + f(yB) + '" />';
     } else if (d === "3") {
       var yMid3 = yT + ih * 0.465;
-      var ry3T = Math.min(ry, (yMid3 - yT) * 0.49);
-      var ry3B = Math.min(ry, (yB - yMid3) * 0.49);
-      var xWaist = xL + iw * 0.32;
-      var xProng = xL + iw * 0.44;
+      var ry3T = Math.min(ry, (yMid3 - yT) * 0.48);
+      var ry3B = Math.min(ry, (yB - yMid3) * 0.48);
+      var tipK = ratio < 1.65 ? 0.86 : 1.00;
+      var xWaist = xL + iw * 0.34;
+      var xProng = xL + iw * 0.48;
       paths =
-        '<path d="M ' + f(xL) + ' ' + f(yT + ry3T * 1.02) + ' A ' + f(rx) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry3T) + ' L ' + f(xR) + ' ' + f(yMid3 - ry3T) + ' A ' + f(xR - xProng) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xProng) + ' ' + f(yMid3) + ' L ' + f(xWaist) + ' ' + f(yMid3) + '" />' +
-        '<path d="M ' + f(xWaist) + ' ' + f(yMid3) + ' L ' + f(xProng) + ' ' + f(yMid3) + ' A ' + f(xR - xProng) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xR) + ' ' + f(yMid3 + ry3B) + ' L ' + f(xR) + ' ' + f(yB - ry3B) + ' A ' + f(rx) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ry3B * 1.02) + '" />';
+        '<path d="M ' + f(xL) + ' ' + f(yT + ry3T * tipK) + ' A ' + f(rx) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry3T) + ' L ' + f(xR) + ' ' + f(yMid3 - ry3T) + ' A ' + f(xR - xProng) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xProng) + ' ' + f(yMid3) + ' L ' + f(xWaist) + ' ' + f(yMid3) + '" />' +
+        '<path d="M ' + f(xWaist) + ' ' + f(yMid3) + ' L ' + f(xProng) + ' ' + f(yMid3) + ' A ' + f(xR - xProng) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xR) + ' ' + f(yMid3 + ry3B) + ' L ' + f(xR) + ' ' + f(yB - ry3B) + ' A ' + f(rx) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ry3B * tipK) + '" />';
     } else if (d === "4") {
       var sx4 = xR - iw * 0.20;
       var yBar = yT + ih * (ratio > 2.2 ? 0.77 : 0.72);
@@ -260,21 +263,32 @@
         '<path d="M 0 ' + f(yBar) + ' L ' + f(W) + ' ' + f(yBar) + '" />' +
         '<path d="M ' + f(xL + sw * 0.24) + ' ' + f(yBar) + ' L ' + f(sx4 - sw * 0.04) + ' ' + f(yT - sw * 0.25) + '" />';
     } else if (d === "5") {
-      var yMid5 = yT + ih * 0.43;
-      var ry5B = Math.min(ry, (yB - yMid5) * 0.48);
+      var yMid5 = Math.max(yT + sw * 1.48, yT + ih * 0.42);
+      var ry5B = Math.min(ry, (yB - yMid5) * 0.47);
       var xTop5 = xL + iw * 0.05;
-      var yJoin = yMid5 + ry5B * 0.56;
+      var yDrop = yMid5 + Math.min(ry5B * 0.36, sw * 0.55);
+      var xApex = xL + iw * 0.52;
+      var tipK5 = ratio < 1.65 ? 0.86 : 1.00;
       paths =
-        '<path d="M ' + f(xR - iw * 0.04) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yJoin) + '" stroke-linejoin="miter" />' +
-        '<path d="M ' + f(xTop5) + ' ' + f(yJoin) + ' C ' + f(xTop5 + iw * 0.04) + ' ' + f(yMid5 + ry5B * 0.04) + ', ' + f(xL + iw * 0.34) + ' ' + f(yMid5) + ', ' + f(xL + iw * 0.52) + ' ' + f(yMid5) + ' C ' + f(xR - iw * 0.12) + ' ' + f(yMid5) + ', ' + f(xR) + ' ' + f(yMid5 + ry5B * 0.36) + ', ' + f(xR) + ' ' + f(yMid5 + ry5B) + ' L ' + f(xR) + ' ' + f(yB - ry5B) + ' A ' + f(rx) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ry5B * 1.02) + '" />';
+        '<path d="M ' + f(xR - iw * 0.04) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yDrop) + '" stroke-linejoin="miter" />' +
+        '<path d="M ' + f(xTop5) + ' ' + f(yDrop) + ' C ' + f(xTop5 + iw * 0.08) + ' ' + f(yMid5) + ', ' + f(xL + iw * 0.30) + ' ' + f(yMid5) + ', ' + f(xApex) + ' ' + f(yMid5) + ' A ' + f(xR - xApex) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xR) + ' ' + f(yMid5 + ry5B) + ' L ' + f(xR) + ' ' + f(yB - ry5B) + ' A ' + f(rx) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ry5B * tipK5) + '" />';
     } else if (d === "6" || d === "9") {
-      var yBowlBot = yT + ih * (ratio > 2.2 ? 0.53 : 0.56);
+      var yBowlBot = yT + ih * (ratio < 1.85 ? 0.50 : 0.53);
       var ryLoop = Math.min(ry, (yBowlBot - yT) * 0.49);
-      var ryTail = Math.min(ry, (yB - yBowlBot) * 0.72);
-      var stubRise = ratio > 1.7 ? Math.min(ih * 0.11, ryTail * 0.75) : Math.min(ih * 0.03, ryTail * 0.25);
+      var ryTail = Math.min(ry, (yB - yBowlBot) * 0.68);
+      var freeDrop = (yB - ryTail) - yBowlBot;
+      var tailPath;
+      if (freeDrop < sw * 1.45) {
+        var endY = yB - ryTail * 0.58;
+        var endX = xL + iw * 0.06;
+        tailPath = '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yB - ryTail) + ' A ' + f(rx) + ' ' + f(ryTail) + ' 0 0 1 ' + f(endX) + ' ' + f(endY) + '" />';
+      } else {
+        var stubRise = Math.min(ih * 0.11, ryTail * 0.72, Math.max(0, freeDrop - sw * 1.45));
+        tailPath = '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yB - ryTail) + ' A ' + f(rx) + ' ' + f(ryTail) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ryTail) + ' L ' + f(xL) + ' ' + f(yB - ryTail - stubRise) + '" />';
+      }
       var inner69 =
         '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yBowlBot - ryLoop) + ' A ' + f(rx) + ' ' + f(ryLoop) + ' 0 0 1 ' + f(xL) + ' ' + f(yBowlBot - ryLoop) + ' L ' + f(xL) + ' ' + f(yT + ryLoop) + ' A ' + f(rx) + ' ' + f(ryLoop) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ryLoop) + '" />' +
-        '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yB - ryTail) + ' A ' + f(rx) + ' ' + f(ryTail) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ryTail) + ' L ' + f(xL) + ' ' + f(yB - ryTail - stubRise) + '" />';
+        tailPath;
       paths = d === "6"
         ? '<g transform="rotate(180 ' + f(W / 2) + ' ' + f(H / 2) + ')">' + inner69 + '</g>'
         : inner69;
@@ -324,9 +338,20 @@
     timeEl.classList.toggle("clock-tinted", color.toLowerCase() !== "#ffffff");
 
     if (isVector) {
-      var lockEl = $("lockScreen");
-      var lockW = (lockEl && lockEl.clientWidth) || 320;
-      var lockH = (lockEl && lockEl.clientHeight) || 693;
+      var lockW, lockH;
+      if (state.fullscreen) {
+        lockW = window.innerWidth || 393;
+        lockH = window.innerHeight || 852;
+      } else if (state.device === "ipad-portrait") {
+        lockW = 744;
+        lockH = 992;
+      } else if (state.device === "ipad-landscape") {
+        lockW = 1024;
+        lockH = 744;
+      } else {
+        lockW = 393;
+        lockH = 852;
+      }
       var isLand = lockW > lockH;
       var t = (stretch - 1) / 1.3;
       var H_min = isLand ? Math.min(lockH * 0.145, lockW * 0.16) : Math.min(lockH * 0.115, lockW * 0.255);
@@ -338,18 +363,31 @@
       for (var i = 0; i < allDigits.length; i++) {
         totalUnits += allDigits.charAt(i) === "1" ? 0.64 : 1.00;
       }
-      var availW = isLand ? Math.min(lockW * 0.60, lockH * 0.86) : Math.min(lockW * 0.74, 560);
-      var unitW_short = Math.min(H_min * 0.70, availW / (totalUnits + 0.50));
-      var unitW_tall = Math.min(availW / (totalUnits + 0.42), H_max * (isLand ? 0.37 : 0.30));
+      var headerW = lockW - (state.device === "ipad-landscape" && !state.fullscreen ? 80 : 36);
+      var maxBoxW = isLand ? Math.min(headerW * 0.72, 680) : Math.min(headerW * 0.88, 620);
+      var maxInnerW = Math.max(120, maxBoxW - 42);
+      var unitW_short = Math.min(H_min * 0.68, maxInnerW / (totalUnits + 0.85));
+      var unitW_tall = Math.min(maxInnerW / (totalUnits + 0.85), H_max * (isLand ? 0.36 : 0.30));
       var unitW = unitW_short + t * (unitW_tall - unitW_short);
 
       var digitGap = Math.max(4, unitW * (0.11 + t * 0.03));
       var colonMx = Math.max(4, digitGap * 0.85);
       var wf = Math.max(0, Math.min(1, (userW - 200) / 500));
-      var swRatio = (0.16 - t * 0.02) + wf * (0.18 - t * 0.02);
-      var sw = Math.max(3, Math.min(unitW * 0.32, H * 0.175, unitW * swRatio));
-      var dotSize = Math.max(8, sw * 1.24);
+      var swRatio = (0.16 - t * 0.02) + wf * (0.16 - t * 0.02);
+      var sw = Math.max(3, Math.min(unitW * 0.29, H * 0.155, unitW * swRatio));
+      var dotSize = Math.max(8, sw * 1.22);
       var dotGap = H * (0.19 + t * 0.05);
+
+      var nGaps = Math.max(0, curHStr.length - 1) + Math.max(0, curMStr.length - 1);
+      var estTotalW = totalUnits * unitW + nGaps * digitGap + dotSize + 2 * colonMx;
+      if (estTotalW > maxInnerW) {
+        var fitK = maxInnerW / estTotalW;
+        unitW *= fitK;
+        digitGap *= fitK;
+        colonMx *= fitK;
+        sw = Math.max(3, sw * fitK);
+        dotSize = Math.max(6, dotSize * fitK);
+      }
 
       root.style.setProperty("--clock-fit", "1");
       root.style.setProperty("--clock-digit-gap", digitGap.toFixed(1) + "px");

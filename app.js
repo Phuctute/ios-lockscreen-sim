@@ -151,17 +151,13 @@
     var d = info.dateObj;
 
     var dateStr;
-    var miniDateStr;
     if (state.language === "vi") {
       var viDays = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
       dateStr = viDays[d.getDay()] + ", " + d.getDate() + " tháng " + (d.getMonth() + 1);
-      miniDateStr = viDays[d.getDay()] + ", " + d.getDate() + " thg " + (d.getMonth() + 1);
     } else {
       var enDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
       var enMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      var enShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       dateStr = enDays[d.getDay()] + ", " + enMonths[d.getMonth()] + " " + d.getDate();
-      miniDateStr = enDays[d.getDay()].slice(0, 3) + ", " + enShort[d.getMonth()] + " " + d.getDate();
     }
 
     $("glowH").textContent = info.hStr;
@@ -169,7 +165,6 @@
     $("topH").textContent = info.hStr;
     $("topM").textContent = info.mStr;
     $("dateDisplay").textContent = dateStr;
-    $("ipadMiniDate").textContent = miniDateStr;
     renderClockStyle(info.hStr.length === 1);
 
     if (state.liveTime) {

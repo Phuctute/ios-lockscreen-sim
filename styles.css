@@ -319,18 +319,8 @@ body:not(.device-iphone) .status-bar {
   white-space: nowrap;
 }
 
-.ipad-mini-date {
-  display: none;
-  font-weight: 500;
-  opacity: 0.92;
-}
-
 body:not(.device-iphone) .carrier-text {
   display: none;
-}
-
-body:not(.device-iphone) .ipad-mini-date {
-  display: inline;
 }
 
 /* Signal Bars */

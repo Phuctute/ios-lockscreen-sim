@@ -61,7 +61,6 @@
   var fsHintTimer = null;
   var curHStr = "07";
   var curMStr = "20";
-  var lastVectorKey = "";
 
   function loadState() {
     try {
@@ -213,176 +212,111 @@
     $("widgetBatteryArc").style.stroke = pct <= 20 ? "#ef4444" : "#4ade80";
   }
 
-  function mapStretchY(y, H0, extraH, bands) {
-    var add = 0;
-    for (var i = 0; i < bands.length; i++) {
-      var y0 = bands[i][0] * H0;
-      var y1 = bands[i][1] * H0;
-      var w = bands[i][2];
-      if (y <= y0) continue;
-      if (y >= y1) add += extraH * w;
-      else add += extraH * w * ((y - y0) / (y1 - y0));
+  function getLockDimensions() {
+    var w, h;
+    if (state.fullscreen) {
+      w = window.innerWidth || 393;
+      h = window.innerHeight || 852;
+    } else if (state.device === "ipad-portrait") {
+      w = 744;
+      h = 992;
+    } else if (state.device === "ipad-landscape") {
+      w = 1024;
+      h = 744;
+    } else {
+      w = 393;
+      h = 852;
     }
-    return y + add;
-  }
-
-  function getGlyphBoxWidth(ch, wf, stretchFactor, targetH, widthScale) {
-    var glyphs = window.IOS26_CLOCK_GLYPHS;
-    var g = glyphs && glyphs[ch];
-    if (!g) return targetH * 0.5;
-    var H0 = 742;
-    var vh = H0 * stretchFactor;
-    var xMin = g.x[0] + (g.x[2] - g.x[0]) * wf - 6;
-    var xMax = g.x[1] + (g.x[3] - g.x[1]) * wf + 6;
-    return ((xMax - xMin) / vh) * targetH * widthScale;
-  }
-
-  function makeIosDigitSvg(ch, wf, stretchFactor, targetH, widthScale) {
-    var glyphs = window.IOS26_CLOCK_GLYPHS;
-    var g = glyphs && glyphs[ch];
-    if (!g) return "";
-    var H0 = 742;
-    var extraH = H0 * (stretchFactor - 1);
-    var vh = H0 + extraH;
-    var xMin = g.x[0] + (g.x[2] - g.x[0]) * wf - 6;
-    var xMax = g.x[1] + (g.x[3] - g.x[1]) * wf + 6;
-    var vw = xMax - xMin;
-    var f = function (n) { return n.toFixed(1); };
-    var cmds = g.c;
-    var a = g.a;
-    var b = g.b;
-    var bands = g.y;
-    var dOut = "";
-    var idx = 0;
-    for (var i = 0; i < cmds.length; i++) {
-      var cmd = cmds.charAt(i);
-      if (cmd === "Z") {
-        dOut += "Z";
-        continue;
-      }
-      var pairCount = cmd === "Q" ? 2 : cmd === "C" ? 3 : 1;
-      dOut += cmd;
-      for (var p = 0; p < pairCount; p++) {
-        var rx = a[idx] + (b[idx] - a[idx]) * wf - xMin;
-        var ry = mapStretchY(a[idx + 1] + (b[idx + 1] - a[idx + 1]) * wf, H0, extraH, bands);
-        idx += 2;
-        dOut += (p > 0 ? " " : "") + f(rx) + " " + f(ry);
-      }
-    }
-    var pxW = (vw / vh) * targetH * widthScale;
-    return '<svg width="' + f(pxW) + '" height="' + f(targetH) + '" viewBox="0 0 ' + f(vw) + ' ' + f(vh) + '" preserveAspectRatio="none" fill="currentColor" style="display:block"><path d="' + dOut + '"/></svg>';
+    return { w: w, h: h, isLand: w > h };
   }
 
   function renderClockStyle(isThreeDigit) {
     var root = document.documentElement;
     var stretch = Math.max(1, Math.min(2.3, Number(state.clockStretch) || 1.9));
     var threeDig = typeof isThreeDigit === "boolean" ? isThreeDigit : (curHStr.length === 1);
-    var userW = Number(state.clockWeight) || 450;
-    var fontFamily = FONT_MAP[state.clockFont] || FONT_MAP.tall;
+    var userW = Math.max(200, Math.min(700, Number(state.clockWeight) || 450));
     var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
-    var isVector = state.clockFont === "tall" && Boolean(window.IOS26_CLOCK_GLYPHS);
+    var isTall = state.clockFont === "tall";
+    var dim = getLockDimensions();
+    var fontFamily = FONT_MAP[state.clockFont] || FONT_MAP.sf;
+    var effW = userW;
+    var tracking = "-0.025em";
+    var clockPx, dotEm, gapEm, mxEm;
+
+    if (isTall) {
+      var t = (stretch - 1) / 1.3;
+      var capRatio;
+      if (stretch < 1.22) {
+        fontFamily = '"Barlow", "Inter", -apple-system, sans-serif';
+        capRatio = 0.71;
+        effW = Math.min(700, Math.round(userW + 150));
+        tracking = "-0.025em";
+      } else if (stretch < 1.48) {
+        fontFamily = '"Barlow Semi Condensed", "Barlow", sans-serif';
+        capRatio = 0.71;
+        effW = Math.min(700, Math.round(userW + 110));
+        tracking = "-0.02em";
+      } else if (stretch < 1.76) {
+        fontFamily = '"Barlow Condensed", "Barlow", sans-serif';
+        capRatio = 0.71;
+        effW = Math.min(700, Math.round(userW + 60));
+        tracking = "-0.015em";
+      } else if (stretch < 2.08) {
+        fontFamily = '"Antonio", "Barlow Condensed", sans-serif';
+        capRatio = 0.78;
+        effW = Math.min(700, Math.round(userW + (dim.isLand ? 40 : 0)));
+        tracking = "-0.012em";
+      } else {
+        fontFamily = '"Big Shoulders Display", "Antonio", sans-serif';
+        capRatio = 0.78;
+        effW = Math.min(800, Math.round(userW + (dim.isLand ? 40 : 0)));
+        tracking = "-0.01em";
+      }
+
+      var hMin = dim.isLand
+        ? Math.min(dim.h * 0.145, dim.w * 0.16)
+        : Math.min(dim.h * 0.108, dim.w * 0.24);
+      var hMax = dim.isLand
+        ? Math.min(dim.h * (threeDig ? 0.48 : 0.44), dim.w * 0.56)
+        : Math.min(dim.h * (threeDig ? 0.40 : 0.34), dim.w * (threeDig ? 0.88 : 0.78));
+      var targetCapH = hMin + t * (hMax - hMin);
+      clockPx = targetCapH / capRatio;
+
+      var wNorm = (userW - 200) / 500;
+      dotEm = (0.092 + wNorm * 0.032) * capRatio;
+      gapEm = (0.21 + t * 0.05) * capRatio;
+      mxEm = (0.052 - t * 0.01) * capRatio;
+    } else {
+      clockPx = dim.isLand
+        ? Math.min(dim.h * 0.175, 132)
+        : Math.min(dim.w * 0.27, 134);
+      dotEm = 0.085;
+      gapEm = 0.14;
+      mxEm = 0.025;
+    }
 
     root.style.setProperty("--clock-font", fontFamily);
-    root.style.setProperty("--clock-weight", String(userW));
+    root.style.setProperty("--clock-weight", String(effW));
     root.style.setProperty("--clock-vf", "normal");
-    root.style.setProperty("--clock-tracking", "-0.02em");
+    root.style.setProperty("--clock-px", clockPx.toFixed(1) + "px");
+    root.style.setProperty("--clock-tracking", tracking);
+    root.style.setProperty("--clock-colon-dot", dotEm.toFixed(4) + "em");
+    root.style.setProperty("--clock-colon-gap", gapEm.toFixed(4) + "em");
+    root.style.setProperty("--clock-colon-mx", mxEm.toFixed(4) + "em");
     root.style.setProperty("--clock-color", color);
     root.style.setProperty("--clock-y", offsetY + "px");
 
-    timeEl.classList.toggle("clock-vector", isVector);
     timeEl.classList.toggle("clock-glass", Boolean(state.clockGlass));
-    timeEl.classList.toggle("clock-wide", !isVector);
+    timeEl.classList.toggle("clock-wide", !isTall);
     timeEl.classList.toggle("clock-tinted", color.toLowerCase() !== "#ffffff");
 
-    if (isVector) {
-      var lockW, lockH;
-      if (state.fullscreen) {
-        lockW = window.innerWidth || 393;
-        lockH = window.innerHeight || 852;
-      } else if (state.device === "ipad-portrait") {
-        lockW = 744;
-        lockH = 992;
-      } else if (state.device === "ipad-landscape") {
-        lockW = 1024;
-        lockH = 744;
-      } else {
-        lockW = 393;
-        lockH = 852;
-      }
-      var isLand = lockW > lockH;
-      var t = (stretch - 1) / 1.3;
-      var H_min = isLand ? Math.min(lockH * 0.145, lockW * 0.16) : Math.min(lockH * 0.115, lockW * 0.255);
-      var H_max = isLand ? Math.min(lockH * (threeDig ? 0.50 : 0.48), lockW * 0.62) : Math.min(lockH * (threeDig ? 0.46 : 0.43), lockW * (threeDig ? 0.99 : 0.92));
-      var H = H_min + t * (H_max - H_min);
-
-      var stretchFactor = 1 + t * (isLand ? 1.45 : (threeDig ? 1.75 : 1.70));
-      var userWf = Math.max(0, Math.min(1, (userW - 200) / 500));
-      var wfShort = Math.max(0.15, Math.min(1, 0.34 + userWf * 0.72));
-      var wfTall = Math.max(0.05, Math.min(1, (isLand ? 0.30 : 0.14) + userWf * 0.80));
-      var wf = wfShort + t * (wfTall - wfShort);
-
-      var condExp = isLand ? 0.18 : 0.30;
-      var widthScale = 1 / Math.pow(stretchFactor, condExp);
-
-      var headerW = lockW - (state.device === "ipad-landscape" && !state.fullscreen ? 80 : 36);
-      var maxBoxW = isLand ? Math.min(headerW * 0.72, 680) : Math.min(headerW * 0.88, 620);
-      var maxInnerW = Math.max(120, maxBoxW - 42);
-
-      var allDigits = curHStr + curMStr;
-      var sumW = 0;
-      for (var i = 0; i < allDigits.length; i++) {
-        sumW += getGlyphBoxWidth(allDigits.charAt(i), wf, stretchFactor, H, widthScale);
-      }
-      var baseUnit = H / stretchFactor;
-      var digitGap = Math.max(3, baseUnit * (0.048 + t * 0.014));
-      var colonMx = Math.max(6, digitGap * 1.65);
-      var dotSize = Math.max(7, baseUnit * (0.11 + wf * 0.045));
-      var dotGap = H * (0.18 + t * 0.06);
-
-      var nGaps = Math.max(0, curHStr.length - 1) + Math.max(0, curMStr.length - 1);
-      var estTotalW = sumW + nGaps * digitGap + dotSize + 2 * colonMx;
-      if (estTotalW > maxInnerW) {
-        var fitK = maxInnerW / estTotalW;
-        widthScale *= fitK;
-        digitGap *= fitK;
-        colonMx *= fitK;
-        dotSize = Math.max(6, dotSize * fitK);
-      }
-
-      root.style.setProperty("--clock-fit", "1");
-      root.style.setProperty("--clock-digit-gap", digitGap.toFixed(1) + "px");
-      root.style.setProperty("--clock-colon-mx", colonMx.toFixed(1) + "px");
-      root.style.setProperty("--clock-colon-dot", dotSize.toFixed(1) + "px");
-      root.style.setProperty("--clock-colon-gap", dotGap.toFixed(1) + "px");
-
-      var vKey = curHStr + ":" + curMStr + "|" + wf.toFixed(3) + "|" + stretchFactor.toFixed(3) + "|" + H.toFixed(1) + "|" + widthScale.toFixed(3);
-      if (vKey !== lastVectorKey) {
-        lastVectorKey = vKey;
-        var buildGroup = function (str) {
-          var html = "";
-          for (var k = 0; k < str.length; k++) html += makeIosDigitSvg(str.charAt(k), wf, stretchFactor, H, widthScale);
-          return html;
-        };
-        var hSvg = buildGroup(curHStr);
-        var mSvg = buildGroup(curMStr);
-        $("glowH").innerHTML = hSvg;
-        $("topH").innerHTML = hSvg;
-        $("glowM").innerHTML = mSvg;
-        $("topM").innerHTML = mSvg;
-      }
-    } else {
-      lastVectorKey = "";
-      root.style.setProperty("--clock-size-mult", "1");
-      root.style.setProperty("--clock-colon-dot", "0.085em");
-      root.style.setProperty("--clock-colon-gap", "0.14em");
-      $("glowH").textContent = curHStr;
-      $("topH").textContent = curHStr;
-      $("glowM").textContent = curMStr;
-      $("topM").textContent = curMStr;
-      fitClockToContainer();
-    }
+    $("glowH").textContent = curHStr;
+    $("topH").textContent = curHStr;
+    $("glowM").textContent = curMStr;
+    $("topM").textContent = curMStr;
+    fitClockToContainer();
 
     $("lblWeightVal").textContent = String(userW);
     $("lblStretchVal").textContent = stretch.toFixed(2) + "x";
@@ -396,20 +330,22 @@
 
   function fitClockToContainer() {
     var root = document.documentElement;
-    var lockEl = $("lockScreen");
-    var timeEl = $("timeDisplay");
     var topLayer = document.querySelector("#timeDisplay .clock-top");
-    if (!lockEl || !topLayer) return;
+    if (!topLayer) return;
 
     root.style.setProperty("--clock-fit", "1");
-    var lockW = lockEl.clientWidth;
+    var dim = getLockDimensions();
+    var headerPad = state.device === "ipad-landscape" && !state.fullscreen ? 80 : 36;
+    var headerW = dim.w - headerPad;
+    var maxBoxW = dim.isLand ? Math.min(headerW * 0.72, 680) : Math.min(headerW * 0.88, 600);
+    var maxInnerW = Math.max(120, maxBoxW - 38);
+    var maxInnerH = dim.isLand ? dim.h * 0.52 : dim.h * 0.44;
     var contentW = topLayer.scrollWidth;
-    if (lockW > 0 && contentW > 0) {
-      var maxW = timeEl && timeEl.clientWidth > 40 ? Math.min(lockW * 0.82, timeEl.clientWidth - 24) : lockW * 0.80;
-      if (contentW > maxW) {
-        root.style.setProperty("--clock-fit", (maxW / contentW).toFixed(3));
-      }
-    }
+    var contentH = topLayer.scrollHeight;
+    var fit = 1;
+    if (contentW > maxInnerW) fit = Math.min(fit, maxInnerW / contentW);
+    if (contentH > maxInnerH) fit = Math.min(fit, maxInnerH / contentH);
+    root.style.setProperty("--clock-fit", fit.toFixed(3));
   }
 
   function renderLockIcon() {
@@ -1206,10 +1142,13 @@
 
   bindEvents();
   renderAll();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
-      if (state.clockFont !== "tall") fitClockToContainer();
-    });
+  if (document.fonts) {
+    if (document.fonts.ready) {
+      document.fonts.ready.then(fitClockToContainer);
+    }
+    if (document.fonts.addEventListener) {
+      document.fonts.addEventListener("loadingdone", fitClockToContainer);
+    }
   }
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {

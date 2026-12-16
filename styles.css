@@ -550,6 +550,10 @@ body:not(.fullscreen-mode) .ls-time.is-editing {
   transition: opacity 0.18s ease, transform 0.15s ease;
 }
 
+.clock-resize-handle svg {
+  pointer-events: none;
+}
+
 body:not(.fullscreen-mode) .ls-time.is-editing .clock-resize-handle {
   opacity: 1;
   pointer-events: auto;

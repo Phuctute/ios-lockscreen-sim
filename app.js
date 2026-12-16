@@ -1,5 +1,5 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v17";
+  var STORAGE_KEY = "ios_lockscreen_sim_v18";
 
   var FONT_MAP = {
     tall: '"Roboto Flex", -apple-system, sans-serif',
@@ -668,10 +668,12 @@
       dragOriginVal = Number(state.clockStretch) || 1.9;
       dragMoved = true;
       timeDisplayEl.classList.add("is-editing", "is-dragging");
-      if (resizeHandleEl.setPointerCapture) resizeHandleEl.setPointerCapture(e.pointerId);
+      if (resizeHandleEl.setPointerCapture) {
+        try { resizeHandleEl.setPointerCapture(e.pointerId); } catch (_) {}
+      }
     });
 
-    resizeHandleEl.addEventListener("pointermove", function (e) {
+    function onStretchMove(e) {
       if (dragMode !== "stretch") return;
       var dy = e.clientY - dragStartY;
       var next = Math.max(1, Math.min(2.3, dragOriginVal + dy / 120));
@@ -679,16 +681,18 @@
       $("rngClockStretch").value = String(state.clockStretch);
       dragBadgeEl.textContent = state.clockStretch.toFixed(2) + "x";
       renderClockStyle();
-    });
+    }
 
-    function endClockDrag() {
+    function endClockDrag(e) {
+      if (e && e.stopPropagation) e.stopPropagation();
       if (!dragMode) return;
       dragMode = null;
       timeDisplayEl.classList.remove("is-dragging");
       saveState();
     }
-    resizeHandleEl.addEventListener("pointerup", endClockDrag);
-    resizeHandleEl.addEventListener("pointercancel", endClockDrag);
+    window.addEventListener("pointermove", onStretchMove);
+    window.addEventListener("pointerup", endClockDrag);
+    window.addEventListener("pointercancel", endClockDrag);
 
     timeDisplayEl.addEventListener("pointerdown", function (e) {
       if (e.button > 0) return;
@@ -701,13 +705,15 @@
         }, 650);
         return;
       }
-      if (e.target === resizeHandleEl) return;
+      if (resizeHandleEl.contains(e.target)) return;
       dragStartY = e.clientY;
       dragOriginVal = Number(state.clockOffsetY) || 0;
       dragMoved = false;
       if (timeDisplayEl.classList.contains("is-editing")) {
         dragMode = "move";
-        if (timeDisplayEl.setPointerCapture) timeDisplayEl.setPointerCapture(e.pointerId);
+        if (timeDisplayEl.setPointerCapture) {
+          try { timeDisplayEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
       }
     });
 
@@ -728,9 +734,9 @@
 
     timeDisplayEl.addEventListener("pointerup", function (e) {
       clearClockHold();
-      if (state.fullscreen || e.target === resizeHandleEl) return;
-      if (dragMode === "move" && dragMoved) {
-        endClockDrag();
+      if (state.fullscreen || resizeHandleEl.contains(e.target)) return;
+      if (dragMode === "stretch" || (dragMode === "move" && dragMoved)) {
+        endClockDrag(e);
         return;
       }
       dragMode = null;

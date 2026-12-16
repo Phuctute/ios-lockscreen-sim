@@ -232,46 +232,80 @@
     } else if (d === "1") {
       var sx1 = xR - iw * 0.16;
       var flagDrop = Math.min(ih * 0.19, Math.max(sw * 1.35, ry * 0.85));
+      var y1L = yT + flagDrop;
+      var dx1 = Math.max(2, sx1 - xL);
+      var yTop1 = sw * 0.2;
+      for (var i1 = 0; i1 < 3; i1++) {
+        var dy1 = Math.max(2, y1L - yTop1);
+        yTop1 = (sw / 2) * (Math.hypot(dx1, dy1) - dy1) / dx1;
+      }
       paths =
         '<path d="M ' + f(sx1) + ' 0 L ' + f(sx1) + ' ' + f(H) + '" />' +
-        '<path d="M ' + f(xL) + ' ' + f(yT + flagDrop) + ' L ' + f(sx1 + sw * 0.18) + ' ' + f(yT + sw * 0.02) + '" />';
+        '<path d="M ' + f(xL) + ' ' + f(y1L) + ' L ' + f(sx1) + ' ' + f(yTop1) + '" />';
     } else if (d === "2") {
       var ry2 = Math.min(ry, ih * 0.28);
-      var yStart2 = yT + ry2 * (ratio < 1.65 ? 0.92 : 1.02);
+      var cx2 = xL + rx;
+      var cy2 = yT + ry2;
+      var xStart2 = ratio < 1.65 ? cx2 - rx * 0.968 : xL;
+      var yStart2 = ratio < 1.65 ? cy2 - ry2 * 0.251 : cy2;
       var yTurn = yT + Math.min(ih * 0.34, ry2 * 1.22);
-      var c1y = yTurn + (yB - yTurn) * 0.32;
+      var c1y = yTurn + (yB - yTurn) * 0.30;
       var c2y = yB - (yB - yTurn) * 0.30;
-      var footX = xL + sw * 0.14;
+      var dy2 = Math.max(2, yB - c2y);
+      var footX = xL;
+      var c2x = xL + iw * 0.20;
+      for (var i2 = 0; i2 < 4; i2++) {
+        c2x = footX + Math.max(2, (xR - footX) * 0.22);
+        var dx2 = c2x - footX;
+        footX = (sw / 2) * (Math.hypot(dx2, dy2) + dx2) / dy2;
+      }
+      c2x = footX + Math.max(2, (xR - footX) * 0.22);
       paths =
-        '<path d="M ' + f(xL) + ' ' + f(yStart2) + ' A ' + f(rx) + ' ' + f(ry2) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry2) + ' L ' + f(xR) + ' ' + f(yTurn) + ' C ' + f(xR) + ' ' + f(c1y) + ', ' + f(xL + iw * 0.12) + ' ' + f(c2y) + ', ' + f(footX) + ' ' + f(yB + sw * 0.15) + '" />' +
-        '<path d="M 0 ' + f(yB) + ' L ' + f(W) + ' ' + f(yB) + '" />';
+        '<path d="M ' + f(xStart2) + ' ' + f(yStart2) + ' A ' + f(rx) + ' ' + f(ry2) + ' 0 0 1 ' + f(xR) + ' ' + f(cy2) + ' L ' + f(xR) + ' ' + f(yTurn) + ' C ' + f(xR) + ' ' + f(c1y) + ', ' + f(c2x) + ' ' + f(c2y) + ', ' + f(footX) + ' ' + f(yB) + ' L ' + f(W) + ' ' + f(yB) + '" stroke-linejoin="miter" stroke-miterlimit="6" />';
     } else if (d === "3") {
       var yMid3 = yT + ih * 0.465;
       var ry3T = Math.min(ry, (yMid3 - yT) * 0.48);
       var ry3B = Math.min(ry, (yB - yMid3) * 0.48);
-      var tipK = ratio < 1.65 ? 0.86 : 1.00;
+      var cx3 = xL + rx;
+      var sin3 = ratio < 1.65 ? 0.964 : 1.0;
+      var cos3 = ratio < 1.65 ? 0.266 : 0.0;
+      var xTip3 = cx3 - rx * sin3;
+      var yTopTip3 = (yT + ry3T) - ry3T * cos3;
+      var yBotTip3 = (yB - ry3B) + ry3B * cos3;
       var xWaist = xL + iw * 0.34;
       var xProng = xL + iw * 0.48;
       paths =
-        '<path d="M ' + f(xL) + ' ' + f(yT + ry3T * tipK) + ' A ' + f(rx) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry3T) + ' L ' + f(xR) + ' ' + f(yMid3 - ry3T) + ' A ' + f(xR - xProng) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xProng) + ' ' + f(yMid3) + ' L ' + f(xWaist) + ' ' + f(yMid3) + '" />' +
-        '<path d="M ' + f(xWaist) + ' ' + f(yMid3) + ' L ' + f(xProng) + ' ' + f(yMid3) + ' A ' + f(xR - xProng) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xR) + ' ' + f(yMid3 + ry3B) + ' L ' + f(xR) + ' ' + f(yB - ry3B) + ' A ' + f(rx) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ry3B * tipK) + '" />';
+        '<path d="M ' + f(xTip3) + ' ' + f(yTopTip3) + ' A ' + f(rx) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry3T) + ' L ' + f(xR) + ' ' + f(yMid3 - ry3T) + ' A ' + f(xR - xProng) + ' ' + f(ry3T) + ' 0 0 1 ' + f(xProng) + ' ' + f(yMid3) + ' L ' + f(xWaist) + ' ' + f(yMid3) + '" />' +
+        '<path d="M ' + f(xWaist) + ' ' + f(yMid3) + ' L ' + f(xProng) + ' ' + f(yMid3) + ' A ' + f(xR - xProng) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xR) + ' ' + f(yMid3 + ry3B) + ' L ' + f(xR) + ' ' + f(yB - ry3B) + ' A ' + f(rx) + ' ' + f(ry3B) + ' 0 0 1 ' + f(xTip3) + ' ' + f(yBotTip3) + '" />';
     } else if (d === "4") {
       var sx4 = xR - iw * 0.20;
       var yBar = yT + ih * (ratio > 2.2 ? 0.77 : 0.72);
+      var xTop4 = sx4;
+      var dx04 = xL;
+      for (var i4 = 0; i4 < 4; i4++) {
+        var dx4 = Math.max(2, xTop4 - dx04);
+        var L4 = Math.hypot(dx4, yBar);
+        dx04 = (sw / 2) * (L4 + dx4) / yBar;
+        xTop4 = sx4 + (sw / 2) * (1 - L4 / yBar);
+      }
+      var slope4 = Math.max(2, xTop4 - dx04) / yBar;
+      var xExt4 = xTop4 + sw * slope4;
       paths =
         '<path d="M ' + f(sx4) + ' 0 L ' + f(sx4) + ' ' + f(H) + '" />' +
-        '<path d="M 0 ' + f(yBar) + ' L ' + f(W) + ' ' + f(yBar) + '" />' +
-        '<path d="M ' + f(xL + sw * 0.24) + ' ' + f(yBar) + ' L ' + f(sx4 - sw * 0.04) + ' ' + f(yT - sw * 0.25) + '" />';
+        '<path d="M ' + f(xExt4) + ' ' + f(-sw) + ' L ' + f(dx04) + ' ' + f(yBar) + ' L ' + f(W) + ' ' + f(yBar) + '" stroke-linejoin="miter" stroke-miterlimit="6" />';
     } else if (d === "5") {
       var yMid5 = Math.max(yT + sw * 1.48, yT + ih * 0.42);
-      var ry5B = Math.min(ry, (yB - yMid5) * 0.47);
+      var yArch5 = yMid5 - Math.min(sw * 0.14, (yMid5 - yT) * 0.08);
+      var ry5B = Math.min(ry, (yB - yArch5) * 0.47);
       var xTop5 = xL + iw * 0.05;
-      var yDrop = yMid5 + Math.min(ry5B * 0.36, sw * 0.55);
       var xApex = xL + iw * 0.52;
-      var tipK5 = ratio < 1.65 ? 0.86 : 1.00;
+      var cx5 = xL + rx;
+      var sin5 = ratio < 1.65 ? 0.964 : 1.0;
+      var cos5 = ratio < 1.65 ? 0.266 : 0.0;
+      var xEnd5 = cx5 - rx * sin5;
+      var yEnd5 = (yB - ry5B) + ry5B * cos5;
       paths =
-        '<path d="M ' + f(xR - iw * 0.04) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yDrop) + '" stroke-linejoin="miter" />' +
-        '<path d="M ' + f(xTop5) + ' ' + f(yDrop) + ' C ' + f(xTop5 + iw * 0.08) + ' ' + f(yMid5) + ', ' + f(xL + iw * 0.30) + ' ' + f(yMid5) + ', ' + f(xApex) + ' ' + f(yMid5) + ' A ' + f(xR - xApex) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xR) + ' ' + f(yMid5 + ry5B) + ' L ' + f(xR) + ' ' + f(yB - ry5B) + ' A ' + f(rx) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xL) + ' ' + f(yB - ry5B * tipK5) + '" />';
+        '<path d="M ' + f(xR - iw * 0.04) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yT) + ' L ' + f(xTop5) + ' ' + f(yMid5) + ' C ' + f(xTop5 + iw * 0.16) + ' ' + f(yMid5) + ', ' + f(xApex - iw * 0.18) + ' ' + f(yArch5) + ', ' + f(xApex) + ' ' + f(yArch5) + ' A ' + f(xR - xApex) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xR) + ' ' + f(yArch5 + ry5B) + ' L ' + f(xR) + ' ' + f(yB - ry5B) + ' A ' + f(rx) + ' ' + f(ry5B) + ' 0 0 1 ' + f(xEnd5) + ' ' + f(yEnd5) + '" stroke-linejoin="miter" stroke-miterlimit="6" />';
     } else if (d === "6" || d === "9") {
       var yBowlBot = yT + ih * (ratio < 1.85 ? 0.50 : 0.53);
       var ryLoop = Math.min(ry, (yBowlBot - yT) * 0.49);
@@ -279,8 +313,8 @@
       var freeDrop = (yB - ryTail) - yBowlBot;
       var tailPath;
       if (freeDrop < sw * 1.45) {
-        var endY = yB - ryTail * 0.58;
-        var endX = xL + iw * 0.06;
+        var endX = (xL + rx) - rx * 0.90;
+        var endY = (yB - ryTail) + ryTail * 0.436;
         tailPath = '<path d="M ' + f(xR) + ' ' + f(yT + ryLoop) + ' L ' + f(xR) + ' ' + f(yB - ryTail) + ' A ' + f(rx) + ' ' + f(ryTail) + ' 0 0 1 ' + f(endX) + ' ' + f(endY) + '" />';
       } else {
         var stubRise = Math.min(ih * 0.11, ryTail * 0.72, Math.max(0, freeDrop - sw * 1.45));
@@ -293,9 +327,17 @@
         ? '<g transform="rotate(180 ' + f(W / 2) + ' ' + f(H / 2) + ')">' + inner69 + '</g>'
         : inner69;
     } else if (d === "7") {
+      var xFoot7 = xL + iw * 0.24;
+      var dy7 = Math.max(2, H - yT);
+      var xCorner7 = xR;
+      for (var i7 = 0; i7 < 4; i7++) {
+        var dx7 = Math.max(2, xCorner7 - xFoot7);
+        xCorner7 = W - (sw / 2) * (Math.hypot(dx7, dy7) + dx7) / dy7;
+      }
+      var slope7 = Math.max(2, xCorner7 - xFoot7) / dy7;
+      var xExt7 = xFoot7 - sw * slope7;
       paths =
-        '<path d="M 0 ' + f(yT) + ' L ' + f(W) + ' ' + f(yT) + '" />' +
-        '<path d="M ' + f(xR - sw * 0.06) + ' ' + f(yT) + ' L ' + f(xL + iw * 0.24) + ' ' + f(H + sw * 0.2) + '" />';
+        '<path d="M 0 ' + f(yT) + ' L ' + f(xCorner7) + ' ' + f(yT) + ' L ' + f(xExt7) + ' ' + f(H + sw) + '" stroke-linejoin="miter" stroke-miterlimit="6" />';
     } else if (d === "8") {
       var yMid8 = yT + ih * 0.47;
       var inset = iw * 0.035;
@@ -319,11 +361,6 @@
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
     var isVector = state.clockFont === "tall";
-
-    ["cgStop0", "cgStop1", "cgStop2"].forEach(function (sid) {
-      var st = $(sid);
-      if (st) st.setAttribute("stop-color", color);
-    });
 
     root.style.setProperty("--clock-font", fontFamily);
     root.style.setProperty("--clock-weight", String(userW));

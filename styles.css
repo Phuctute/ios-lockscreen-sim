@@ -671,14 +671,6 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
   margin-bottom: 4px;
 }
 
-.clock-svg-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
 .ls-time.clock-vector {
   padding: 12px 16px;
   line-height: 1;
@@ -722,7 +714,7 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 }
 
 .ls-time.clock-vector.clock-glass .clock-top svg {
-  stroke: url(#clockGlassGrad);
+  stroke: var(--clock-color);
 }
 
 .ls-time.clock-vector.clock-glass .clock-top .clock-colon i {

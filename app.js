@@ -1,8 +1,8 @@
 (function () {
-  var STORAGE_KEY = "ios_lockscreen_sim_v12";
+  var STORAGE_KEY = "ios_lockscreen_sim_v13";
 
   var FONT_MAP = {
-    tall: '"Roboto Flex", -apple-system, sans-serif',
+    tall: '"Big Shoulders Display", -apple-system, sans-serif',
     sf: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif',
     serif: '"Playfair Display", Georgia, serif',
     rounded: '"Rubik", -apple-system, sans-serif',
@@ -42,7 +42,7 @@
     clockFont: "tall",
     clockStretch: 1.9,
     clockOffsetY: 0,
-    clockWeight: 500,
+    clockWeight: 450,
     clockColor: "#ffffff",
     clockGlass: true,
     showStatusBar: true,
@@ -220,20 +220,42 @@
   function renderClockStyle(isThreeDigit) {
     var root = document.documentElement;
     var stretch = Math.max(1, Math.min(2.3, Number(state.clockStretch) || 1.9));
-    var t = (stretch - 1) / 1.3;
     var threeDig = typeof isThreeDigit === "boolean" ? isThreeDigit : ($("topH").textContent.length === 1);
-    var minWdth = threeDig ? 32 : 25;
-    var wdth = Math.round(112 - t * (112 - minWdth));
-    var sizeMult = 1 + t * (threeDig ? 2.45 : 2.25);
-    var userW = Number(state.clockWeight) || 500;
-    // Optical weight compensation: keep absolute stroke thickness steady as font-size triples (no scaleY distortion)
-    var effectiveWeight = Math.round(Math.max(140, Math.min(900, (userW + 140) - t * 340)));
+    var userW = Number(state.clockWeight) || 450;
+    var fontFamily = FONT_MAP[state.clockFont] || FONT_MAP.tall;
+    var effectiveWeight = userW;
+    var wdth = 100;
+    var sizeMult = 1;
+
+    if (state.clockFont === "tall") {
+      var s;
+      if (stretch <= 1.30) {
+        s = (stretch - 1) / 0.30;
+        fontFamily = '"Archivo", -apple-system, sans-serif';
+        wdth = Math.round(108 - s * 45.5);
+        sizeMult = 1.04 + s * (threeDig ? 0.56 : 0.44);
+        effectiveWeight = Math.round(Math.max(300, Math.min(800, userW + 190 - s * 80)));
+      } else if (stretch <= 1.65) {
+        s = (stretch - 1.30) / 0.35;
+        fontFamily = '"Big Shoulders Text", -apple-system, sans-serif';
+        wdth = 100;
+        sizeMult = (threeDig ? 2.05 : 1.85) + s * (threeDig ? 0.72 : 0.58);
+        effectiveWeight = Math.round(Math.max(250, Math.min(750, userW + 60 - s * 60)));
+      } else {
+        s = (stretch - 1.65) / 0.65;
+        fontFamily = '"Big Shoulders Display", -apple-system, sans-serif';
+        wdth = 100;
+        sizeMult = (threeDig ? 2.75 : 2.18) + s * (threeDig ? 0.62 : 0.34);
+        effectiveWeight = Math.round(Math.max(200, Math.min(700, userW + 10 - s * 70)));
+      }
+    }
+
     var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
     var color = state.clockColor || "#ffffff";
     var timeEl = $("timeDisplay");
 
-    root.style.setProperty("--clock-font", FONT_MAP[state.clockFont] || FONT_MAP.tall);
-    root.style.setProperty("--clock-weight", String(state.clockFont === "tall" ? effectiveWeight : userW));
+    root.style.setProperty("--clock-font", fontFamily);
+    root.style.setProperty("--clock-weight", String(effectiveWeight));
     root.style.setProperty("--clock-color", color);
     root.style.setProperty("--clock-wdth", String(wdth));
     root.style.setProperty("--clock-size-mult", sizeMult.toFixed(3));
@@ -399,7 +421,7 @@
     $("selLanguage").value = state.language;
     $("rngClockStretch").value = String(state.clockStretch || 1.9);
     $("rngClockOffsetY").value = String(state.clockOffsetY || 0);
-    $("rngFontWeight").value = String(state.clockWeight || 500);
+    $("rngFontWeight").value = String(state.clockWeight || 450);
     $("chkClockGlass").checked = Boolean(state.clockGlass);
     $("inpClockColor").value = state.clockColor || "#ffffff";
     $("rngWallpaperDim").value = String(state.wallpaperDim);

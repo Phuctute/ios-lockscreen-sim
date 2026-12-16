@@ -490,7 +490,7 @@ body:not(.device-iphone) .ls-date {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: min(88%, 540px);
+  width: min(88%, 620px);
   max-width: 94%;
   font-family: var(--clock-font);
   font-weight: var(--clock-weight);
@@ -732,6 +732,12 @@ body:not(.fullscreen-mode) .ls-time.clock-wide .clock-resize-handle {
 .ls-time.clock-vector:not(.clock-glass) .clock-top svg {
   stroke: var(--clock-color);
   filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.28));
+}
+
+body.device-ipad-landscape .ls-time.clock-vector {
+  width: auto;
+  min-width: 240px;
+  max-width: 78%;
 }
 
 .ls-time.clock-wide .clock-part {

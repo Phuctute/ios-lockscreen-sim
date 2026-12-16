@@ -231,17 +231,17 @@
       paths = '<rect x="' + f(xL) + '" y="' + f(yT) + '" width="' + f(iw) + '" height="' + f(ih) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" />';
     } else if (d === "1") {
       var sx1 = xR - iw * 0.16;
-      var flagDrop = Math.min(ih * 0.21, Math.max(sw * 1.4, ry * 0.92));
+      var flagDrop = Math.min(ih * 0.19, Math.max(sw * 1.35, ry * 0.85));
       paths =
         '<path d="M ' + f(sx1) + ' 0 L ' + f(sx1) + ' ' + f(H) + '" />' +
         '<path d="M ' + f(xL) + ' ' + f(yT + flagDrop) + ' L ' + f(sx1 + sw * 0.18) + ' ' + f(yT + sw * 0.02) + '" />';
     } else if (d === "2") {
       var ry2 = Math.min(ry, ih * 0.30);
-      var yTurn = yT + Math.min(ih * 0.40, ry2 * 1.42);
-      var c1y = yTurn + (yB - yTurn) * 0.48;
-      var c2y = yB - (yB - yTurn) * 0.36;
+      var yTurn = yT + Math.min(ih * 0.34, ry2 * 1.24);
+      var c1y = yTurn + (yB - yTurn) * 0.34;
+      var c2y = yB - (yB - yTurn) * 0.30;
       paths =
-        '<path d="M ' + f(xL) + ' ' + f(yT + ry2 * 1.04) + ' A ' + f(rx) + ' ' + f(ry2) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry2) + ' L ' + f(xR) + ' ' + f(yTurn) + ' C ' + f(xR) + ' ' + f(c1y) + ', ' + f(xL + iw * 0.04) + ' ' + f(c2y) + ', ' + f(xL + sw * 0.24) + ' ' + f(yB) + '" />' +
+        '<path d="M ' + f(xL) + ' ' + f(yT + ry2 * 1.04) + ' A ' + f(rx) + ' ' + f(ry2) + ' 0 0 1 ' + f(xR) + ' ' + f(yT + ry2) + ' L ' + f(xR) + ' ' + f(yTurn) + ' C ' + f(xR) + ' ' + f(c1y) + ', ' + f(xL + iw * 0.04) + ' ' + f(c2y) + ', ' + f(xL + sw * 0.30) + ' ' + f(yB) + '" />' +
         '<path d="M 0 ' + f(yB) + ' L ' + f(W) + ' ' + f(yB) + '" />';
     } else if (d === "3") {
       var yMid3 = yT + ih * 0.465;
@@ -327,9 +327,10 @@
       var lockEl = $("lockScreen");
       var lockW = (lockEl && lockEl.clientWidth) || 320;
       var lockH = (lockEl && lockEl.clientHeight) || 693;
+      var isLand = lockW > lockH;
       var t = (stretch - 1) / 1.3;
-      var H_min = Math.min(lockH * 0.115, lockW * 0.255);
-      var H_max = Math.min(lockH * (threeDig ? 0.455 : 0.425), lockW * (threeDig ? 0.99 : 0.92));
+      var H_min = isLand ? Math.min(lockH * 0.145, lockW * 0.16) : Math.min(lockH * 0.115, lockW * 0.255);
+      var H_max = isLand ? Math.min(lockH * (threeDig ? 0.50 : 0.48), lockW * 0.62) : Math.min(lockH * (threeDig ? 0.46 : 0.43), lockW * (threeDig ? 0.99 : 0.92));
       var H = H_min + t * (H_max - H_min);
 
       var allDigits = curHStr + curMStr;
@@ -337,17 +338,18 @@
       for (var i = 0; i < allDigits.length; i++) {
         totalUnits += allDigits.charAt(i) === "1" ? 0.64 : 1.00;
       }
-      var availW = Math.min(lockW * 0.74, 420);
-      var unitW_short = Math.min(H_min * 0.68, availW / (totalUnits + 0.55));
-      var unitW_tall = Math.min(availW / (totalUnits + 0.42), H_max * 0.27);
+      var availW = isLand ? Math.min(lockW * 0.60, lockH * 0.86) : Math.min(lockW * 0.74, 560);
+      var unitW_short = Math.min(H_min * 0.70, availW / (totalUnits + 0.50));
+      var unitW_tall = Math.min(availW / (totalUnits + 0.42), H_max * (isLand ? 0.37 : 0.30));
       var unitW = unitW_short + t * (unitW_tall - unitW_short);
 
       var digitGap = Math.max(4, unitW * (0.11 + t * 0.03));
       var colonMx = Math.max(4, digitGap * 0.85);
       var wf = Math.max(0, Math.min(1, (userW - 200) / 500));
-      var sw = Math.max(3, Math.min(unitW * 0.31, unitW * ((0.13 - t * 0.03) + wf * (0.16 - t * 0.02))));
-      var dotSize = Math.max(7, sw * 1.18);
-      var dotGap = H * (0.19 + t * 0.07);
+      var swRatio = (0.16 - t * 0.02) + wf * (0.18 - t * 0.02);
+      var sw = Math.max(3, Math.min(unitW * 0.32, H * 0.175, unitW * swRatio));
+      var dotSize = Math.max(8, sw * 1.24);
+      var dotGap = H * (0.19 + t * 0.05);
 
       root.style.setProperty("--clock-fit", "1");
       root.style.setProperty("--clock-digit-gap", digitGap.toFixed(1) + "px");

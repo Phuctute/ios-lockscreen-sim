@@ -431,11 +431,24 @@
     $("lblBlurVal").textContent = (Number(state.wallpaperBlur) || 0) + "px";
   }
 
+  function isAppleTouchDevice() {
+    var ua = navigator.userAgent || "";
+    return Boolean(
+      window.navigator.standalone ||
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    );
+  }
+
   function renderAll() {
     document.body.classList.remove("device-iphone", "device-ipad-portrait", "device-ipad-landscape");
     document.body.classList.add("device-" + state.device);
     document.body.classList.toggle("no-bezel", !state.showBezel);
+    document.documentElement.classList.toggle("fullscreen-mode", Boolean(state.fullscreen));
     document.body.classList.toggle("fullscreen-mode", Boolean(state.fullscreen));
+    document.body.classList.toggle("apple-touch-fs", Boolean(state.fullscreen && isAppleTouchDevice()));
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", state.fullscreen ? "#000000" : "#090b10");
     document.body.classList.toggle("panel-hidden", Boolean(state.panelHidden));
     $("panelBackdrop").classList.toggle("hidden", Boolean(state.panelHidden || state.fullscreen));
     $("togglePanelLabel").textContent = state.panelHidden ? "Tùy chỉnh" : "Ẩn bảng";
@@ -578,15 +591,21 @@
   function enterFullscreenMode() {
     state.fullscreen = true;
     $("timeDisplay").classList.remove("is-editing", "is-dragging");
-    var rootEl = document.documentElement;
-    try {
-      if (rootEl.requestFullscreen) {
-        var p = rootEl.requestFullscreen();
-        if (p && p.catch) p.catch(function () {});
-      } else if (rootEl.webkitRequestFullscreen) {
-        rootEl.webkitRequestFullscreen();
-      }
-    } catch (_) {}
+    var isStandalonePwa = Boolean(
+      window.navigator.standalone ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+    );
+    if (!isStandalonePwa) {
+      var rootEl = document.documentElement;
+      try {
+        if (rootEl.requestFullscreen) {
+          var p = rootEl.requestFullscreen();
+          if (p && p.catch) p.catch(function () {});
+        } else if (rootEl.webkitRequestFullscreen) {
+          rootEl.webkitRequestFullscreen();
+        }
+      } catch (_) {}
+    }
     renderAll();
     showFullscreenHint();
   }

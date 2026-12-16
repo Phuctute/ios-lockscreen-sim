@@ -1,6 +1,6 @@
 @font-face {
   font-family: "iOS26Time";
-  src: url("ios26-clock.woff2?v=31") format("woff2");
+  src: url("ios26-clock.woff2?v=32") format("woff2");
   font-weight: 200 700;
   font-stretch: 32% 100%;
   font-style: normal;
@@ -37,7 +37,7 @@
 
 html, body {
   height: 100%;
-  background: radial-gradient(circle at 25% 15%, #161d2f 0%, #090b10 65%);
+  background: #090b10 radial-gradient(circle at 25% 15%, #161d2f 0%, #090b10 65%);
   color: var(--text-ui);
   font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
   overflow: hidden;
@@ -1096,6 +1096,31 @@ body:not(.device-iphone) .home-indicator {
 }
 
 /* Clean Fullscreen Mode */
+html.fullscreen-mode,
+body.fullscreen-mode {
+  background: #000 !important;
+  background-color: #000 !important;
+  width: 100%;
+  height: 100%;
+  min-height: 100lvh;
+  min-height: -webkit-fill-available;
+  overflow: hidden;
+}
+
+html:fullscreen,
+html:-webkit-full-screen,
+body:fullscreen,
+body:-webkit-full-screen,
+::backdrop {
+  background: #000 !important;
+  background-color: #000 !important;
+}
+
+body.fullscreen-mode .app-shell {
+  height: 100%;
+  min-height: 100lvh;
+}
+
 body.fullscreen-mode .control-panel,
 body.fullscreen-mode .top-bar {
   display: none !important;
@@ -1107,8 +1132,11 @@ body.fullscreen-mode .device-frame,
 body.fullscreen-mode .lock-screen {
   position: fixed;
   inset: 0;
-  width: 100vw !important;
-  height: 100dvh !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 100%;
+  min-height: 100%;
+  min-height: 100lvh;
   max-width: none;
   max-height: none;
   margin: 0 !important;
@@ -1118,6 +1146,10 @@ body.fullscreen-mode .lock-screen {
   box-shadow: none !important;
   transform: none !important;
   background: #000 !important;
+}
+
+body.fullscreen-mode .wallpaper-layer {
+  inset: -48px;
 }
 
 body.fullscreen-mode .hw-btn {
@@ -1130,6 +1162,18 @@ body.fullscreen-mode .status-bar {
 
 body.fullscreen-mode .ls-bottom {
   padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+
+body.fullscreen-mode.apple-touch-fs .status-bar {
+  visibility: hidden !important;
+  pointer-events: none;
+  min-height: max(28px, env(safe-area-inset-top));
+}
+
+body.fullscreen-mode.apple-touch-fs .home-indicator-btn,
+body.fullscreen-mode.apple-touch-fs .home-indicator {
+  visibility: hidden !important;
+  pointer-events: none;
 }
 
 body.fullscreen-mode .ls-date {

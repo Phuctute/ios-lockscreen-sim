@@ -46,11 +46,11 @@
         cssH = vh;
       }
     }
-    var dpr = Math.min(window.devicePixelRatio || 2, 2);
+    var dpr = Math.min(window.devicePixelRatio || 2, 3);
     var scale = dpr;
     var maxSide = Math.max(cssW * scale, cssH * scale);
-    if (maxSide > 1920) {
-      scale = (1920 / Math.max(cssW, cssH));
+    if (maxSide > 2880) {
+      scale = (2880 / Math.max(cssW, cssH));
     }
     var W = Math.max(2, Math.round(cssW * scale) & ~1);
     var H = Math.max(2, Math.round(cssH * scale) & ~1);
@@ -718,6 +718,8 @@
       return "";
     }
     var candidates = [
+      "video/mp4;codecs=avc1.640028",
+      "video/mp4;codecs=avc1.4D4028",
       "video/mp4;codecs=avc1.42E01E",
       "video/mp4;codecs=avc1",
       "video/mp4",
@@ -744,13 +746,20 @@
         return;
       }
       var rctx = recCanvas.getContext("2d");
-      var stream = recCanvas.captureStream(15);
+      rctx.imageSmoothingEnabled = false;
+      var stream = recCanvas.captureStream(2);
       var mime = pickRecorderMime();
       var recorder;
+      var recOpts = { videoBitsPerSecond: 16000000 };
+      if (mime) recOpts.mimeType = mime;
       try {
-        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        recorder = new MediaRecorder(stream, recOpts);
       } catch (_) {
-        recorder = new MediaRecorder(stream);
+        try {
+          recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        } catch (__) {
+          recorder = new MediaRecorder(stream);
+        }
       }
 
       var chunks = [];
@@ -795,7 +804,7 @@
       setTimeout(function () {
         stopLoop();
         if (recorder.state !== "inactive") recorder.stop();
-      }, 850);
+      }, 700);
     });
   }
 

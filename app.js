@@ -69,11 +69,11 @@
         var initial = JSON.parse(JSON.stringify(DEFAULT_STATE));
         var w = window.innerWidth || 1280;
         var h = window.innerHeight || 800;
-        if (w <= 900) {
+        if (w <= 900 || (h <= 540 && w > h)) {
           initial.panelHidden = true;
           initial.showBezel = false;
         }
-        if (w <= 600) {
+        if (w <= 600 || (h <= 540 && w > h)) {
           initial.device = "iphone";
         } else if (w <= 1024) {
           initial.device = h >= w ? "ipad-portrait" : "ipad-landscape";
@@ -119,9 +119,9 @@
       baseH -= state.device === "iphone" ? 24 : 28;
     }
 
-    var availW = Math.max(240, viewport.clientWidth - 24);
-    var availH = Math.max(300, viewport.clientHeight - 16);
-    var scale = Math.min(1, availW / baseW, availH / baseH);
+    var availW = Math.max(120, viewport.clientWidth - 16);
+    var availH = Math.max(120, viewport.clientHeight - 12);
+    var scale = Math.max(0.18, Math.min(1, availW / baseW, availH / baseH));
     document.documentElement.style.setProperty("--ls-scale", scale.toFixed(4));
   }
 

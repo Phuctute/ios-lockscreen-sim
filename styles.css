@@ -1,6 +1,6 @@
 @font-face {
   font-family: "iOS26Time";
-  src: url("ios26-clock.woff2?v=37") format("woff2");
+  src: url("ios26-clock.woff2?v=38") format("woff2");
   font-weight: 200 700;
   font-stretch: 32% 100%;
   font-style: normal;
@@ -158,6 +158,8 @@ html, body {
 .yt-fs-card {
   width: 100%;
   max-width: 440px;
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
   background: rgba(20, 25, 36, 0.96);
   border: 1px solid var(--border-ui);
   border-radius: 22px;
@@ -1738,6 +1740,23 @@ input[type="checkbox"] {
   cursor: pointer;
 }
 
+@media (max-width: 1220px) {
+  .top-bar {
+    left: 12px;
+    right: 12px;
+    gap: 8px;
+  }
+
+  .top-bar-group {
+    gap: 6px;
+  }
+
+  .seg-btn, .bar-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 900px) {
   .stage {
     padding: 58px 10px 12px;
@@ -1759,8 +1778,7 @@ input[type="checkbox"] {
     right: 0;
     bottom: 0;
     width: 100%;
-    height: 74dvh;
-    max-height: 620px;
+    height: min(62dvh, 560px);
     border-radius: 22px 22px 0 0;
     border-left: none;
     border-top: 1px solid var(--border-ui);
@@ -1793,12 +1811,59 @@ input[type="checkbox"] {
   }
 
   .stage {
-    padding: 96px 8px 10px;
+    padding: max(100px, calc(env(safe-area-inset-top) + 92px)) 8px max(10px, env(safe-area-inset-bottom));
   }
 }
 
 @media (max-width: 420px) {
   #btnTestPasscode span {
     display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .seg-btn, .bar-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+    min-height: 32px;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .top-bar {
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .seg-btn, .bar-btn {
+    padding: 4px 9px;
+    font-size: 11.5px;
+    min-height: 30px;
+  }
+
+  .stage {
+    padding: 46px 10px 8px;
+  }
+
+  .panel-backdrop {
+    display: none !important;
+  }
+
+  .control-panel {
+    position: relative;
+    width: min(330px, 46vw);
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border-top: none;
+    border-left: 1px solid var(--border-ui);
+    box-shadow: none;
+    padding-bottom: 0;
+  }
+
+  #ytFsPreview {
+    max-height: 34dvh;
   }
 }

@@ -1,4 +1,4 @@
-var CACHE_NAME = "ios-lockscreen-v36";
+var CACHE_NAME = "ios-lockscreen-v37";
 var ASSETS = [
   "./",
   "./index.html",

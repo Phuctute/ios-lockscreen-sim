@@ -1,6 +1,6 @@
 @font-face {
   font-family: "iOS26Time";
-  src: url("ios26-clock.woff2?v=36") format("woff2");
+  src: url("ios26-clock.woff2?v=37") format("woff2");
   font-weight: 200 700;
   font-stretch: 32% 100%;
   font-style: normal;
@@ -1294,10 +1294,13 @@ body.fullscreen-mode .widgets-row {
 
 .fullscreen-hint-toast {
   position: absolute;
-  top: max(56px, calc(env(safe-area-inset-top) + 46px));
+  top: auto;
+  bottom: max(96px, calc(env(safe-area-inset-bottom) + 84px));
   left: 50%;
-  transform: translateX(-50%) translateY(-8px);
+  transform: translateX(-50%) translateY(8px);
   z-index: 50;
+  max-width: calc(100vw - 32px);
+  text-align: center;
   padding: 7px 16px;
   border-radius: 999px;
   background: rgba(15, 18, 26, 0.72);

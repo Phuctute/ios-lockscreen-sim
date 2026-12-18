@@ -718,11 +718,9 @@
       return "";
     }
     var candidates = [
-      "video/mp4;codecs=avc1.640028",
-      "video/mp4;codecs=avc1.4D4028",
-      "video/mp4;codecs=avc1.42E01E",
       "video/mp4;codecs=avc1",
       "video/mp4",
+      "video/mp4;codecs=avc1.42E01E",
       "video/webm;codecs=vp9",
       "video/webm"
     ];
@@ -732,7 +730,7 @@
     return "";
   }
 
-  function recordSnapshotToBlob(snapshotCanvas) {
+  function recordWithOptions(snapshotCanvas, mime, bps) {
     return new Promise(function (resolve, reject) {
       if (typeof MediaRecorder === "undefined") {
         reject(new Error("Trình duyệt không hỗ trợ MediaRecorder"));
@@ -747,13 +745,13 @@
       }
       var rctx = recCanvas.getContext("2d");
       rctx.imageSmoothingEnabled = false;
-      var stream = recCanvas.captureStream(2);
-      var mime = pickRecorderMime();
+      var stream = recCanvas.captureStream(10);
       var recorder;
-      var recOpts = { videoBitsPerSecond: 16000000 };
+      var recOpts = {};
+      if (bps > 0) recOpts.videoBitsPerSecond = bps;
       if (mime) recOpts.mimeType = mime;
       try {
-        recorder = new MediaRecorder(stream, recOpts);
+        recorder = Object.keys(recOpts).length ? new MediaRecorder(stream, recOpts) : new MediaRecorder(stream);
       } catch (_) {
         try {
           recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
@@ -783,28 +781,34 @@
 
       var running = true;
       var tick = 0;
-      var rafId = 0;
+      var timerId = 0;
       function drawFrame() {
         if (!running) return;
         rctx.drawImage(snapshotCanvas, 0, 0);
-        // Tiny pixel alpha pulse keeps iOS H.264 encoder emitting valid keyframes
-        rctx.fillStyle = (tick % 2 === 0) ? "rgba(0,0,0,0.004)" : "rgba(0,0,0,0.008)";
-        rctx.fillRect(0, 0, 1, 1);
+        // 2x2 subtle pulse survives YUV 4:2:0 subsampling so Retina H.264/VP9 keeps emitting frames
+        rctx.fillStyle = (tick % 2 === 0) ? "rgba(0,0,0,0.01)" : "rgba(0,0,0,0.03)";
+        rctx.fillRect(0, 0, 2, 2);
         tick += 1;
-        rafId = requestAnimationFrame(drawFrame);
       }
       function stopLoop() {
         running = false;
-        if (rafId) cancelAnimationFrame(rafId);
+        if (timerId) clearInterval(timerId);
       }
 
-      rctx.drawImage(snapshotCanvas, 0, 0);
+      drawFrame();
       recorder.start(200);
-      rafId = requestAnimationFrame(drawFrame);
+      timerId = setInterval(drawFrame, 95);
       setTimeout(function () {
         stopLoop();
         if (recorder.state !== "inactive") recorder.stop();
-      }, 700);
+      }, 900);
+    });
+  }
+
+  function recordSnapshotToBlob(snapshotCanvas) {
+    var mime = pickRecorderMime();
+    return recordWithOptions(snapshotCanvas, mime, 16000000).catch(function () {
+      return recordWithOptions(snapshotCanvas, "", 0);
     });
   }
 

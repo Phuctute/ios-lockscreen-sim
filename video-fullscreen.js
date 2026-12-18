@@ -202,11 +202,11 @@
     ctx.restore();
   }
 
-  function drawStatusBar(ctx, state, cssW, isPhone) {
+  function drawStatusBar(ctx, state, cssW, isPhone, hasNotch) {
     if (!state.showStatusBar) return;
     ctx.save();
-    var padX = isPhone ? 24 : 20;
-    var topY = isPhone ? 18 : 13;
+    var padX = isPhone ? (hasNotch ? 28 : 22) : 20;
+    var topY = isPhone ? (hasNotch ? 26 : 18) : 13;
     ctx.shadowColor = "rgba(0,0,0,0.28)";
     ctx.shadowBlur = 4;
     ctx.shadowOffsetY = 1;
@@ -341,11 +341,11 @@
     ctx.restore();
   }
 
-  function drawClockAndHeader(ctx, state, viewData, metrics, isPhone) {
+  function drawClockAndHeader(ctx, state, viewData, metrics, isPhone, hasNotch) {
     var cssW = metrics.cssW;
     var cssH = metrics.cssH;
     var offsetY = Math.max(-20, Math.min(120, Number(state.clockOffsetY) || 0));
-    var curY = (isPhone ? 40 : 28) + offsetY;
+    var curY = (isPhone ? (hasNotch ? 58 : 38) : 28) + offsetY;
 
     if (state.showLockIcon) {
       drawLockIcon(ctx, cssW * 0.5, curY, state.isLocked);
@@ -642,9 +642,9 @@
     ctx.restore();
   }
 
-  function drawBottomBar(ctx, state, cssW, cssH, isPhone) {
+  function drawBottomBar(ctx, state, cssW, cssH, isPhone, hasNotch) {
     if (isPhone && state.showBottomActions) {
-      var btnY = cssH - 46;
+      var btnY = cssH - (hasNotch ? 62 : 46);
       drawQuickCircleButton(ctx, 56, btnY, "flash");
       drawQuickCircleButton(ctx, cssW - 56, btnY, "camera");
     }
@@ -653,7 +653,7 @@
     var barH = 5;
     ctx.save();
     ctx.fillStyle = "rgba(255,255,255,0.88)";
-    roundRectPath(ctx, (cssW - barW) * 0.5, cssH - 15, barW, barH, 2.5);
+    roundRectPath(ctx, (cssW - barW) * 0.5, cssH - (hasNotch ? 14 : 15), barW, barH, 2.5);
     ctx.fill();
     ctx.restore();
   }
@@ -666,6 +666,7 @@
     var cssW = metrics.cssW;
     var cssH = metrics.cssH;
     var isPhone = cssW < 600 && !metrics.isLand;
+    var hasNotch = isPhone && (cssH / Math.max(1, cssW) >= 1.92);
 
     ctx.save();
     ctx.fillStyle = "#000000";
@@ -704,10 +705,10 @@
         ctx.fillRect(0, 0, cssW, cssH);
       }
 
-      drawStatusBar(ctx, state, cssW, isPhone);
-      var afterClockY = drawClockAndHeader(ctx, state, viewData, metrics, isPhone);
+      drawStatusBar(ctx, state, cssW, isPhone, hasNotch);
+      var afterClockY = drawClockAndHeader(ctx, state, viewData, metrics, isPhone, hasNotch);
       drawWidgetsAndNotifs(ctx, state, cssW, cssH, afterClockY);
-      drawBottomBar(ctx, state, cssW, cssH, isPhone);
+      drawBottomBar(ctx, state, cssW, cssH, isPhone, hasNotch);
       ctx.restore();
       return metrics;
     });

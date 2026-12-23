@@ -36,6 +36,7 @@
     charging: false,
     passcode: "",
     wallpaperId: "ios26-titan-glass",
+    customWallpaperId: "",
     customWallpaperUrl: "",
     wallpaperDim: 0,
     wallpaperBlur: 0,
@@ -87,13 +88,151 @@
     }
   }
 
+  var savedCustomWallpapers = [];
+  var WP_DB_NAME = "ios_lockscreen_wp_db";
+  var WP_STORE = "wallpapers";
+  var WP_LS_FALLBACK = "ios_lockscreen_custom_wps_v1";
+
+  function openWpDb() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === "undefined") {
+        reject(new Error("no idb"));
+        return;
+      }
+      var req = indexedDB.open(WP_DB_NAME, 1);
+      req.onupgradeneeded = function (e) {
+        var db = e.target.result;
+        if (!db.objectStoreNames.contains(WP_STORE)) {
+          db.createObjectStore(WP_STORE, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = function (e) { resolve(e.target.result); };
+      req.onerror = function () { reject(req.error || new Error("idb open fail")); };
+    });
+  }
+
+  function loadCustomWallpapersFromDb() {
+    return openWpDb().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(WP_STORE, "readonly");
+        var req = tx.objectStore(WP_STORE).getAll();
+        req.onsuccess = function () {
+          var list = (req.result || []).slice().sort(function (a, b) {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+          resolve(list);
+        };
+        req.onerror = function () { resolve([]); };
+      });
+    }).catch(function () {
+      try {
+        return JSON.parse(localStorage.getItem(WP_LS_FALLBACK) || "[]");
+      } catch (_) {
+        return [];
+      }
+    });
+  }
+
+  function putCustomWallpaperToDb(item) {
+    return openWpDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(WP_STORE, "readwrite");
+        tx.objectStore(WP_STORE).put(item);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    }).catch(function () {
+      try {
+        localStorage.setItem(WP_LS_FALLBACK, JSON.stringify(savedCustomWallpapers.slice(0, 8)));
+      } catch (_) {}
+    });
+  }
+
+  function deleteCustomWallpaperFromDb(id) {
+    return openWpDb().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(WP_STORE, "readwrite");
+        tx.objectStore(WP_STORE).delete(id);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { resolve(); };
+      });
+    }).catch(function () {
+      try {
+        localStorage.setItem(WP_LS_FALLBACK, JSON.stringify(savedCustomWallpapers));
+      } catch (_) {}
+    });
+  }
+
+  function readAndOptimizeWallpaperFile(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("read fail")); };
+      reader.onload = function (ev) {
+        var rawUrl = ev.target.result;
+        if (!rawUrl || rawUrl.length <= 1500000 || !/^data:image\//i.test(rawUrl)) {
+          resolve(rawUrl);
+          return;
+        }
+        var img = new Image();
+        img.onload = function () {
+          var maxSide = 2880;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (Math.max(w, h) <= maxSide) {
+            resolve(rawUrl);
+            return;
+          }
+          var s = maxSide / Math.max(w, h);
+          var c = document.createElement("canvas");
+          c.width = Math.round(w * s);
+          c.height = Math.round(h * s);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.9));
+        };
+        img.onerror = function () { resolve(rawUrl); };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function addCustomWallpaperItem(name, url) {
+    var existing = savedCustomWallpapers.find(function (w) { return w.url === url; });
+    if (existing) {
+      state.customWallpaperId = existing.id;
+      state.customWallpaperUrl = existing.url;
+      saveState();
+      renderWallpaper();
+      renderWallpapersGrid();
+      return Promise.resolve(existing);
+    }
+    var item = {
+      id: "cw_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      name: (name || "Ảnh của tôi").slice(0, 28),
+      url: url,
+      createdAt: Date.now()
+    };
+    savedCustomWallpapers.unshift(item);
+    state.customWallpaperId = item.id;
+    state.customWallpaperUrl = item.url;
+    saveState();
+    renderWallpaper();
+    renderWallpapersGrid();
+    return putCustomWallpaperToDb(item);
+  }
+
   function saveState() {
+    var toStore = Object.assign({}, state);
+    // Custom images live in IndexedDB so Safari localStorage quota never wipes them
+    if (toStore.customWallpaperUrl && toStore.customWallpaperUrl.indexOf("data:") === 0 && toStore.customWallpaperUrl.length > 150000) {
+      toStore.customWallpaperUrl = "";
+    }
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
     } catch (err) {
       try {
-        var slim = Object.assign({}, state, { customWallpaperUrl: "" });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+        toStore.customWallpaperUrl = "";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
       } catch (_) {}
     }
   }
@@ -178,7 +317,7 @@
   function renderSignalBars() {
     var container = $("signalBars");
     var level = Number(state.signal) || 4;
-    var showCellular = state.network !== "Wi-Fi";
+    var showCellular = state.network !== "Wi-Fi" && state.network !== "none";
     container.style.display = showCellular ? "inline-flex" : "none";
     $("networkBadge").style.display = showCellular ? "inline" : "none";
     $("networkBadge").textContent = state.network;
@@ -415,12 +554,66 @@
       btn.innerHTML = "<span>" + escapeHtml(wp.name) + "</span>";
       btn.addEventListener("click", function () {
         state.wallpaperId = wp.id;
+        state.customWallpaperId = "";
         state.customWallpaperUrl = "";
         saveState();
         renderWallpaper();
         renderWallpapersGrid();
       });
       grid.appendChild(btn);
+    });
+
+    var customWrap = $("customWallpaperWrap");
+    var customGrid = $("customWallpaperGrid");
+    var countEl = $("customWpCount");
+    if (!customWrap || !customGrid) return;
+    customGrid.innerHTML = "";
+    if (!savedCustomWallpapers.length) {
+      customWrap.classList.add("hidden");
+      return;
+    }
+    customWrap.classList.remove("hidden");
+    if (countEl) countEl.textContent = String(savedCustomWallpapers.length);
+
+    savedCustomWallpapers.forEach(function (item) {
+      var card = document.createElement("div");
+      var isActive = (state.customWallpaperId && state.customWallpaperId === item.id) || state.customWallpaperUrl === item.url;
+      card.className = "wp-thumb" + (isActive ? " active" : "");
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.style.backgroundImage = 'url("' + item.url.replace(/"/g, '\\"') + '")';
+
+      var label = document.createElement("span");
+      label.textContent = item.name || "Ảnh riêng";
+      card.appendChild(label);
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "wp-del";
+      delBtn.title = "Xóa hình nền đã lưu";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        savedCustomWallpapers = savedCustomWallpapers.filter(function (w) { return w.id !== item.id; });
+        if (state.customWallpaperId === item.id || state.customWallpaperUrl === item.url) {
+          state.customWallpaperId = "";
+          state.customWallpaperUrl = "";
+          saveState();
+          renderWallpaper();
+        }
+        deleteCustomWallpaperFromDb(item.id);
+        renderWallpapersGrid();
+      });
+      card.appendChild(delBtn);
+
+      card.addEventListener("click", function () {
+        state.customWallpaperId = item.id;
+        state.customWallpaperUrl = item.url;
+        saveState();
+        renderWallpaper();
+        renderWallpapersGrid();
+      });
+      customGrid.appendChild(card);
     });
   }
 
@@ -505,7 +698,7 @@
     $("inpWeatherTemp").value = state.weatherTemp;
     $("inpWeatherCity").value = state.weatherCity;
     $("inpCarrier").value = state.carrier;
-    $("selNetwork").value = state.network;
+    $("selNetwork").value = (state.network === "Wi-Fi" ? "none" : state.network);
     $("rngSignal").value = String(state.signal);
     $("rngBattery").value = String(state.battery);
     $("chkCharging").checked = Boolean(state.charging);
@@ -1018,6 +1211,7 @@
         var candidates = list.filter(function (w) { return w.id !== state.wallpaperId; });
         var pick = candidates[Math.floor(Math.random() * candidates.length)];
         state.wallpaperId = pick.id;
+        state.customWallpaperId = "";
         state.customWallpaperUrl = "";
       }
       var tints = ["#ffffff", "#e0f2fe", "#fde68a", "#fbcfe8", "#c4b5fd"];
@@ -1029,25 +1223,25 @@
     });
 
     $("inpWallpaperFile").addEventListener("change", function () {
-      var file = this.files && this.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        state.customWallpaperUrl = ev.target.result;
-        saveState();
-        renderWallpaper();
-        renderWallpapersGrid();
-      };
-      reader.readAsDataURL(file);
+      var files = this.files ? Array.prototype.slice.call(this.files) : [];
+      if (!files.length) return;
+      var inputEl = this;
+      Promise.all(files.map(function (file) {
+        return readAndOptimizeWallpaperFile(file).then(function (dataUrl) {
+          var cleanName = file.name.replace(/\.[^.]+$/, "");
+          return addCustomWallpaperItem(cleanName, dataUrl);
+        });
+      })).finally(function () {
+        inputEl.value = "";
+      });
     });
 
     $("btnApplyWallpaperUrl").addEventListener("click", function () {
       var url = $("inpWallpaperUrl").value.trim();
       if (!url) return;
-      state.customWallpaperUrl = url;
-      saveState();
-      renderWallpaper();
-      renderWallpapersGrid();
+      var shortName = url.split("/").pop().split("?")[0] || "Link ảnh";
+      addCustomWallpaperItem(shortName, url);
+      $("inpWallpaperUrl").value = "";
     });
 
     $("rngWallpaperDim").addEventListener("input", function () {
@@ -1156,6 +1350,17 @@
 
   bindEvents();
   renderAll();
+  loadCustomWallpapersFromDb().then(function (list) {
+    savedCustomWallpapers = list;
+    if (state.customWallpaperId && !state.customWallpaperUrl) {
+      var match = list.find(function (w) { return w.id === state.customWallpaperId; });
+      if (match) {
+        state.customWallpaperUrl = match.url;
+        renderWallpaper();
+      }
+    }
+    renderWallpapersGrid();
+  });
   if (document.fonts) {
     if (document.fonts.ready) {
       document.fonts.ready.then(fitClockToContainer);

@@ -13,12 +13,12 @@
   <title>iOS &amp; iPadOS Lock Screen Simulator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="ios26-clock.woff2?v=39" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="ios26-clock.woff2?v=40" as="font" type="font/woff2" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@500;700&family=Rubik:wght@400;600&family=Space+Grotesk:wght@400;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=39" />
+  <link rel="stylesheet" href="styles.css?v=40" />
 </head>
 <body class="device-iphone">
   <div id="appShell" class="app-shell">
@@ -89,11 +89,6 @@
               <div class="status-right">
                 <span id="signalBars" class="signal-bars" aria-label="Sóng di động"></span>
                 <span id="networkBadge" class="network-badge">5G</span>
-                <span id="wifiIcon" class="wifi-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 15" width="15" height="12" fill="currentColor">
-                    <path d="M10 12.2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm-4.1-2.5a5.8 5.8 0 0 1 8.2 0l1.4-1.4a7.8 7.8 0 0 0-11 0l1.4 1.4zm-3.1-3a10.2 10.2 0 0 1 14.4 0l1.4-1.4a12.2 12.2 0 0 0-17.2 0l1.4 1.4z" />
-                  </svg>
-                </span>
                 <span id="batteryPercentText" class="battery-percent-text">86%</span>
                 <div id="batteryIcon" class="battery-icon" aria-label="Pin">
                   <div class="battery-body">
@@ -361,8 +356,12 @@
 
           <div class="ctrl-group">
             <h3>Tự chọn hình nền riêng</h3>
+            <div id="customWallpaperWrap" class="custom-wp-wrap hidden">
+              <div class="custom-wp-head">Đã lưu (<span id="customWpCount">0</span>)</div>
+              <div id="customWallpaperGrid" class="wallpaper-grid"></div>
+            </div>
             <label class="upload-box">
-              <input type="file" id="inpWallpaperFile" accept="image/*" />
+              <input type="file" id="inpWallpaperFile" accept="image/*" multiple />
               <span>Tải ảnh từ máy lên (JPG, PNG, WebP)</span>
             </label>
             <div class="url-row">
@@ -429,7 +428,7 @@
                   <option value="5G">5G</option>
                   <option value="LTE">LTE</option>
                   <option value="4G">4G</option>
-                  <option value="Wi-Fi">Chỉ Wi-Fi</option>
+                  <option value="none">Ẩn cột sóng</option>
                 </select>
               </label>
               <label class="field">
@@ -506,9 +505,9 @@
     </div>
   </div>
 
-  <script src="wallpapers.js?v=39"></script>
-  <script src="ios26-clock-paths.js?v=39"></script>
-  <script src="video-fullscreen.js?v=39"></script>
-  <script src="app.js?v=39"></script>
+  <script src="wallpapers.js?v=40"></script>
+  <script src="ios26-clock-paths.js?v=40"></script>
+  <script src="video-fullscreen.js?v=40"></script>
+  <script src="app.js?v=40"></script>
 </body>
 </html>

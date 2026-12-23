@@ -184,24 +184,6 @@
     ctx.closePath();
   }
 
-  function drawWifiIcon(ctx, cx, baseY) {
-    ctx.save();
-    ctx.strokeStyle = "#ffffff";
-    ctx.fillStyle = "#ffffff";
-    ctx.lineCap = "round";
-    ctx.lineWidth = 1.65;
-    var radii = [9.5, 6.2, 3.2];
-    for (var i = 0; i < radii.length; i++) {
-      ctx.beginPath();
-      ctx.arc(cx, baseY, radii[i], Math.PI * 1.24, Math.PI * 1.76);
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.arc(cx, baseY, 1.15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
   function drawStatusBar(ctx, state, cssW, isPhone, hasNotch) {
     if (!state.showStatusBar) return;
     ctx.save();
@@ -277,12 +259,8 @@
       cursorX -= ctx.measureText(pctStr).width + 7;
     }
 
-    // Wi-Fi icon (15px wide)
-    drawWifiIcon(ctx, cursorX - 7.5, topY + 4.5);
-    cursorX -= 20;
-
     // Network & signal bars
-    if (state.network !== "Wi-Fi") {
+    if (state.network !== "Wi-Fi" && state.network !== "none") {
       ctx.fillStyle = "#ffffff";
       ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
       ctx.textAlign = "right";
